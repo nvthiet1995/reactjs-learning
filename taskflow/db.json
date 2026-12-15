@@ -1,0 +1,32 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Learn JSX",
+      "done": true,
+      "priority": "low",
+      "description": "Read the JSX rules"
+    },
+    {
+      "id": 2,
+      "title": "Build TaskFlow",
+      "done": false,
+      "priority": "high",
+      "description": "One step per topic"
+    },
+    {
+      "id": 3,
+      "title": "Write tests",
+      "done": false,
+      "priority": "medium",
+      "description": "Vitest + RTL + MSW"
+    },
+    {
+      "title": "Learn React Query",
+      "done": false,
+      "priority": "high",
+      "description": "Step 8",
+      "id": 4
+    }
+  ]
+}
