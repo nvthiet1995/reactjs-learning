@@ -1,24 +1,28 @@
 import './App.css'
+import { Layout } from './components/Layout'
+import type { Task } from './types'
+import { TaskCard } from './components/TaskCard'
+
+const initialTasks: Task[] = [
+  { id: 1, title: 'Learn JSX', done: true, priority: 'low' },
+  { id: 2, title: 'Build TaskFlow', done: false, priority: 'medium' },
+  { id: 3, title: 'Write tests', done: false, priority: 'high' },
+];
+
 
 function App() {
   const user = 'Thiet';
-  const left = 0;
+  const left = initialTasks.filter(task => !task.done).length;
 
   return (
-    <div className="app">
-      <header>
-        <h1>TaskFlow</h1>
-        <span>Hi, {user}</span>
-      </header>
+    <Layout user={user}>
       <main>
         <ul>
-          <li>Learn JSX</li>
-          <li>Build TaskFlow</li>
-          <li>Write tests</li>
+          {initialTasks.map(task => <TaskCard key={task.id} task={task} />)}
         </ul>
         {left > 0 && <p>{left} tasks to go</p>}
       </main>
-    </div>
+    </Layout>
   );
 }
 
