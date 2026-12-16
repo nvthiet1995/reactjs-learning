@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReactJS — From Basics to Advanced</title>
+<meta name="claude:search" content="Interactive bilingual (EN/VI) ReactJS course on a deep navy background. A top bar tracks lesson progress; a sidebar groups 14 lessons into Basics, Intermediate and Advanced with check marks; each lesson has code with a copy button, small live demos, a step of one course project (TaskFlow, a task manager) and an interview-question review. Also called a React roadmap or project-based React tutorial.">
+<style>
+  :root{
+    --bg:#0a1226; --bg-card:rgba(255,255,255,.045); --bg-code:rgba(5,10,24,.72);
+    --border:rgba(120,165,255,.22); --text:#e4ecfb; --text-dim:#a3b8d6;
+    --accent:#4db8ff; --accent-soft:rgba(77,184,255,.14); --blue:#8ec5ff; --btn:#2f6fdb;
+    --mono:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{min-height:100vh;color:var(--text);font-family:var(--sans);
+    background:radial-gradient(1100px 560px at 72% -8%,rgba(47,111,219,.38),transparent 62%),linear-gradient(180deg,#0a1a3a 0%,#0a1226 45%,#070b18 100%);background-attachment:fixed;}
+  button{font-family:inherit;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;min-height:64px;background:rgba(10,22,48,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;color:#fff;}
+  .logo small{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--text-dim);margin-left:4px;}
+  .tb-right{display:flex;align-items:center;gap:18px;}
+  .progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--text-dim);white-space:nowrap;}
+  .bar{width:170px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4db8ff,#7aa7ff);transition:width .3s ease;}
+  .lang-toggle{display:flex;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:999px;padding:3px;font-family:var(--mono);font-size:12px;}
+  .lang-toggle button{background:none;border:none;color:var(--text-dim);min-height:38px;padding:0 14px;border-radius:999px;cursor:pointer;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.03em;}
+  .lang-toggle button.active{background:var(--accent);color:#06182a;}
+
+  /* ---------- Layout ---------- */
+  .wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:48px;max-width:1400px;margin:0 auto;padding:32px 32px 90px;}
+  .side{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow-y:auto;padding-right:10px;}
+  .grp{--gc:#5aa9ff;margin-bottom:26px;}
+  .grp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-left:6px;}
+  .grp-t{font-size:19px;font-weight:700;color:var(--gc);}
+  .grp-n{font-family:var(--mono);font-size:12px;color:var(--text-dim);}
+  .grp-d{font-size:13px;line-height:1.45;color:var(--text-dim);margin:4px 0 12px 6px;}
+  .lessons{position:relative;list-style:none;margin:0;padding:0;}
+  .lessons::before{content:"";position:absolute;left:23px;top:16px;bottom:16px;width:2px;background:var(--gc);opacity:.35;}
+  .lesson{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;text-align:left;background:none;border:0;color:var(--text);font-size:14px;line-height:1.35;padding:6px 10px 6px 8px;border-radius:8px;cursor:pointer;}
+  .lesson:hover{background:rgba(255,255,255,.06);}
+  .lesson.active{background:rgba(47,111,219,.78);color:#fff;font-weight:600;}
+  .node{position:relative;z-index:1;flex:0 0 16px;width:16px;height:16px;margin-left:8px;border-radius:50%;border:2px solid var(--gc);background:#0a1226;display:grid;place-items:center;font-size:10px;font-weight:800;color:#06182a;line-height:1;}
+  .lesson.done .node{background:var(--gc);}
+  .lesson.active .node{box-shadow:0 0 0 4px rgba(255,255,255,.22);}
+
+  /* ---------- Lesson ---------- */
+  main{min-width:0;max-width:1060px;animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .lesson-head{--gc:#5aa9ff;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px;}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:rgba(47,111,219,.55);color:#fff;font-size:13px;font-weight:600;}
+  .pill i{width:8px;height:8px;border-radius:50%;background:var(--gc);}
+  .lesson-no{font-size:14px;color:var(--text-dim);}
+  main h2{font-size:clamp(32px,4.2vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0 0 14px;color:#fff;}
+  .lead{font-size:18px;line-height:1.6;color:#cfe0fb;max-width:760px;margin:0 0 30px;}
+  main h3{font-size:21px;color:#fff;margin:36px 0 12px;font-weight:700;}
+  main p{line-height:1.75;margin:0 0 12px;font-size:15.5px;}
+  main ul,main ol{line-height:1.8;font-size:15.5px;padding-left:22px;margin:0 0 16px;}
+  main li{margin-bottom:6px;}
+  main li strong{color:#fff;}
+  code{font-family:var(--mono);background:rgba(77,184,255,.14);color:#9fd8ff;padding:2px 7px;border-radius:6px;font-size:.88em;}
+  .kw{color:#ff9d6e;} .str{color:#a5e08f;} .cmt{color:#6f8bb0;} .fn{color:#ffd479;} .typ{color:#7dd3fc;}
+
+  /* code block */
+  .codeblock{border:1px solid var(--border);border-radius:12px;background:var(--bg-code);overflow:hidden;margin:12px 0 22px;min-width:0;}
+  .cb-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 8px 4px 16px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--text-dim);}
+  .copy-btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:#fff;font-family:var(--mono);font-size:12px;cursor:pointer;}
+  .copy-btn:hover{background:rgba(255,255,255,.12);}
+  .codeblock pre{margin:0;padding:16px 18px;overflow:auto;max-height:600px;}
+  .codeblock pre code{background:none;padding:0;color:#e4ecfb;font-size:13px;line-height:1.65;border-radius:0;}
+
+  /* code + live demo */
+  .cd{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin:12px 0 22px;align-items:start;}
+  .cd .codeblock{margin:0;}
+  .demo{position:sticky;top:96px;border:1px solid rgba(77,184,255,.5);border-radius:12px;padding:14px 16px 18px;background:radial-gradient(circle,rgba(77,184,255,.2) 1px,transparent 1.6px) 0 0/16px 16px,rgba(8,20,48,.7);min-width:0;}
+  .demo-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:#fff;margin-bottom:12px;}
+  .demo-h i{width:8px;height:8px;border-radius:50%;background:#58d68d;}
+  .demo-h small{margin-left:auto;font-weight:500;color:var(--text-dim);font-size:11px;}
+  .demo label{display:block;font-size:13px;color:#cfe0fb;margin:8px 0 4px;}
+  .demo input[type=text],.demo input[type=email]{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:rgba(5,12,30,.85);color:#fff;font:inherit;font-size:14px;}
+  .demo .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:13px;cursor:pointer;}
+  .btn.primary{background:var(--btn);border-color:var(--btn);font-weight:600;}
+  .btn[disabled]{opacity:.45;cursor:default;}
+  .val{font-family:var(--mono);color:#7dd3fc;}
+  .hint{font-size:12.5px;line-height:1.5;color:var(--text-dim);margin:10px 0 0;}
+  .demo .checkrow{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;}
+  .demo .checkrow input{width:18px;height:18px;margin:0;}
+  @media (max-width:1100px){.cd{grid-template-columns:minmax(0,1fr);}.demo{position:static;}}
+
+  table{width:100%;border-collapse:collapse;margin:10px 0 22px;font-size:14px;display:block;overflow-x:auto;}
+  th,td{border:1px solid var(--border);padding:10px 14px;text-align:left;vertical-align:top;}
+  th{background:rgba(255,255,255,.06);color:#fff;font-weight:600;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
+  tr:nth-child(even) td{background:rgba(255,255,255,.025);}
+  .card-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:10px 0 22px;}
+  .mini-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+  .mini-card .t{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600;}
+  .mini-card .d{font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.55;}
+  .diagram{font-family:var(--mono);background:var(--bg-code);border:1px solid var(--border);border-radius:12px;padding:16px 20px;font-size:13px;color:var(--text-dim);white-space:pre;overflow-x:auto;margin:10px 0 22px;line-height:1.6;}
+  .diagram .hl{color:var(--accent);} .diagram .hl2{color:#c3a6ff;}
+  .note{background:var(--accent-soft);border:1px solid rgba(77,184,255,.35);border-radius:12px;padding:14px 18px;font-size:14.5px;line-height:1.65;margin:14px 0 22px;}
+  .note b{color:var(--accent);}
+  .accept{background:rgba(88,214,141,.1);border:1px solid rgba(88,214,141,.35);border-left:3px solid #58d68d;border-radius:12px;padding:14px 18px;margin:14px 0 22px;font-size:14.5px;line-height:1.6;}
+  .accept b{color:#7ee0a1;}
+  .accept ul{margin:8px 0 12px;padding-left:20px;font-size:14.5px;line-height:1.7;}
+  .accept .git{display:inline-block;font-size:12px;color:var(--text-dim);}
+  .qa-list{margin:10px 0 22px;display:flex;flex-direction:column;gap:8px;}
+  .qa{border:1px solid var(--border);border-radius:12px;background:var(--bg-card);overflow:hidden;}
+  .qa-q{width:100%;text-align:left;background:none;border:none;cursor:pointer;color:#fff;font-size:15px;font-weight:600;padding:12px 16px;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .qa-q::after{content:"+";color:var(--accent);font-family:var(--mono);font-size:18px;flex-shrink:0;}
+  .qa.open .qa-q::after{content:"–";}
+  .qa-a{max-height:0;overflow:hidden;transition:max-height .2s ease;padding:0 16px;}
+  .qa.open .qa-a{max-height:700px;padding:0 16px 14px;}
+  .qa-a p{margin:0;font-size:14.5px;color:var(--text-dim);line-height:1.65;}
+
+  .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:52px;padding-top:24px;border-top:1px solid var(--border);}
+  .fbtn{min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:#fff;font-size:14px;cursor:pointer;text-align:left;}
+  .fbtn.primary{background:var(--btn);border-color:var(--btn);font-weight:600;}
+  .fbtn.done{background:rgba(88,214,141,.18);border-color:#58d68d;}
+  .fbtn[disabled]{opacity:.35;cursor:default;}
+
+  @media (max-width:900px){
+    .wrap{grid-template-columns:minmax(0,1fr);gap:24px;padding:20px 16px 70px;}
+    .side{position:static;max-height:340px;border:1px solid var(--border);border-radius:12px;padding:16px;background:rgba(255,255,255,.03);}
+    .topbar{padding:0 14px;}
+    .bar{width:80px;}
+    .logo small{display:none;}
+  }
+  @media (max-width:520px){.progress .bar{display:none;}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4db8ff" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="1.8" fill="#4db8ff" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>
+    <span>ReactJS<small>basics → advanced</small></span>
+  </div>
+  <div class="tb-right">
+    <div class="progress"><div class="bar" aria-hidden="true"><i id="pbar"></i></div><span id="ptext">0/14</span></div>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button id="btnVI" data-lang="vi">VI</button>
+      <button id="btnEN" class="active" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="side" id="sideNav" aria-label="Lessons"></nav>
+  <main id="mainContent"></main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const pick = L => (v, e) => (L === 'vi' ? v : e);
+function hl(src){
+  const esc = src.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('[^'\n]*'|"[^"\n]*")|(&lt;\/?[A-Za-z][\w.]*)|(?<![.\w$])\b(import|export|default|from|const|let|var|function|return|if|else|for|while|switch|case|break|new|class|extends|async|await|try|catch|finally|throw|typeof|interface|type|null|undefined|true|false|void|of|in)\b|\b([A-Za-z_$][\w$]*)(?=\()/g;
+  return esc.replace(re, (m,c,s,t,k,f) =>
+    c ? '<span class="cmt">'+c+'</span>' :
+    s ? '<span class="str">'+s+'</span>' :
+    t ? '<span class="typ">'+t+'</span>' :
+    k ? '<span class="kw">'+k+'</span>' :
+        '<span class="fn">'+f+'</span>');
+}
+function fname(c){
+  const m = c.match(/^\/\/\s*([\w./-]+\.(?:tsx|ts|jsx|js|mjs|json|css|html))/);
+  if (m) return m[1].split('/').pop();
+  const e = c.match(/^#\s*(\.env[\w.]*)/);
+  if (e) return e[1];
+  if (/^(npm|git|cd|node|npx)\b/.test(c)) return 'terminal';
+  if (/^\{/.test(c) && /"/.test(c)) return 'data.json';
+  return 'example.jsx';
+}
+const h2 = s => '<h2>'+s+'</h2>';
+const h3 = s => '<h3>'+s+'</h3>';
+const p  = s => '<p>'+s+'</p>';
+const ul = items => '<ul>'+items.map(([a,b]) => '<li><strong>'+a+'</strong>: '+b+'</li>').join('')+'</ul>';
+const cards = items => '<div class="card-row">'+items.map(([t,d]) => '<div class="mini-card"><div class="t">'+t+'</div><div class="d">'+d+'</div></div>').join('')+'</div>';
+const table = (head, rows) => '<table><tr>'+head.map(x => '<th>'+x+'</th>').join('')+'</tr>'+rows.map(r => '<tr>'+r.map(x => '<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const note = (b, t) => '<div class="note"><b>'+b+'</b> '+t+'</div>';
+const pre = c => {
+  const src = c.trim();
+  return '<div class="codeblock"><div class="cb-h"><span>'+fname(src)+'</span><button type="button" class="copy-btn" data-copy>'+(window.__L === 'vi' ? 'Sao chép' : 'Copy')+'</button></div><pre><code>'+hl(src)+'</code></pre></div>';
+};
+const codeDemo = (key, c) => '<div class="cd">'+pre(c)+'<div class="demo" data-demo="'+key+'"><div class="demo-h"><i></i><span data-dt></span><small data-ds></small></div><div class="demo-b"></div></div></div>';
+const diagram = s => '<div class="diagram">'+s+'</div>';
+const hands = (L, t) => h3('Hands-on') + note(L === 'vi' ? 'Thử làm ngay:' : 'Try it:', t);
+const proj = (L, n, goal, tasks, code, checks) => {
+  const vi = L === 'vi';
+  return h3('Hands-on · TaskFlow · ' + (vi ? 'Bước ' : 'Step ') + n) +
+    note(vi ? 'Mục tiêu:' : 'Goal:', goal) +
+    '<ol>' + tasks.map(t => '<li>' + t + '</li>').join('') + '</ol>' +
+    (code || '') +
+    '<div class="accept"><b>' + (vi ? 'Hoàn thành khi:' : 'Done when:') + '</b><ul>' + checks.map(c => '<li>' + c + '</li>').join('') + '</ul>' +
+    '<code class="git">git add -A &amp;&amp; git commit -m "step ' + n + '" &amp;&amp; git tag step-' + n + '</code></div>';
+};
+
+const topics = [
+{
+  id: "taskflow-overview",
+  stage: { vi: "DỰ ÁN · TASKFLOW", en: "PROJECT · TASKFLOW" },
+  label: { vi: "Dự án xuyên suốt: TaskFlow", en: "Course Project: TaskFlow" },
+  eyebrow: "00 · Project",
+  render: (L) => { const T = pick(L); return [
+    h2(T('Dự án xuyên suốt: TaskFlow', 'Course Project: TaskFlow')),
+    p(T('Thay vì các bài tập rời rạc, bạn sẽ xây <strong>một</strong> ứng dụng quản lý công việc từ đầu đến cuối. Mỗi chủ đề kết thúc bằng một bước <strong>Hands-on · TaskFlow</strong> nâng cấp chính app đó, nên bạn thấy rõ <em>vì sao</em> từng kỹ thuật tồn tại và nó giải quyết vấn đề gì.',
+        'Instead of scattered exercises you will build <strong>one</strong> task manager from start to finish. Every topic ends with a <strong>Hands-on · TaskFlow</strong> step that upgrades the same app, so you see <em>why</em> each technique exists and which problem it solves.')),
+    h3(T('Bạn sẽ xây gì', 'What you will build')),
+    cards([
+      ['Board', T('Danh sách công việc: thêm, hoàn thành, xoá, lọc, tìm kiếm', 'Task list: add, complete, delete, filter, search')],
+      ['Task detail', T('Trang <code>/tasks/:id</code> với tab, modal sửa task', '<code>/tasks/:id</code> page with tabs and an edit modal')],
+      ['Theme + persist', T('Dark/light, nhớ lựa chọn sau khi tải lại', 'Dark/light, remembered after reload')],
+      ['5,000 tasks', T('Ảnh hưởng hiệu năng thật: virtualization, lazy load', 'Real performance work: virtualization, lazy loading')],
+      ['Tests', T('Vitest + React Testing Library + MSW', 'Vitest + React Testing Library + MSW')],
+      ['Deploy', T('Build production và đưa lên Vercel/Netlify', 'Production build deployed to Vercel/Netlify')]
+    ]),
+    h3(T('Lộ trình 14 bước', 'The 14-step roadmap')),
+    table([T('Bước', 'Step'), T('Chủ đề', 'Topic'), T('Thêm vào TaskFlow', 'What you add to TaskFlow')], [
+      ['1', 'JSX', T('Khung dự án Vite + giao diện tĩnh', 'Vite scaffold + static UI')],
+      ['2', 'Components & Props', T('Tách <code>TaskCard</code>, <code>Badge</code>, <code>Layout</code>', 'Split into <code>TaskCard</code>, <code>Badge</code>, <code>Layout</code>')],
+      ['3', 'State & Events', T('Thêm / hoàn thành / xoá task', 'Add / toggle / delete tasks')],
+      ['4', 'Lists & Forms', T('Form có validate, bộ lọc, empty state', 'Validated form, filters, empty state')],
+      ['5', 'useEffect', T('Lưu localStorage, tiêu đề tab, banner offline', 'localStorage, tab title, offline banner')],
+      ['6', 'useRef / useMemo / useCallback', T('Focus ô nhập, thống kê, <code>React.memo</code> cho card', 'Input focus, stats, <code>React.memo</code> cards')],
+      ['7', 'Custom hooks & Context', T('<code>useLocalStorage</code>, reducer, <code>TasksProvider</code>, theme', '<code>useLocalStorage</code>, reducer, <code>TasksProvider</code>, theme')],
+      ['8', 'Routing & Data', T('json-server + TanStack Query, 3 route', 'json-server + TanStack Query, 3 routes')],
+      ['9', 'Global state', T('Zustand cho filter / search / theme', 'Zustand for filter / search / theme')],
+      ['10', 'Performance', T('5.000 task: virtualization, debounce, lazy route', '5,000 tasks: virtualization, debounce, lazy route')],
+      ['11', 'Advanced patterns', T('Modal (Portal), Tabs compound, Error Boundary', 'Modal (Portal), compound Tabs, Error Boundary')],
+      ['12', 'React 19', T('<code>useActionState</code>, <code>useOptimistic</code>, <code>useTransition</code>', '<code>useActionState</code>, <code>useOptimistic</code>, <code>useTransition</code>')],
+      ['13', 'TypeScript & Testing', T('Strict TS, test các luồng chính', 'Strict TS, tests for the main flows')],
+      ['14', 'Ship & Deploy', T('Build, deploy, README, hướng mở rộng', 'Build, deploy, README, next ideas')]
+    ]),
+    h3(T('Kiến trúc đích', 'Target architecture')),
+    diagram(T(
+`<span class="hl">Routes</span>   /  → Board          /tasks/:id → TaskDetail
+  │
+  ├── <span class="hl2">Server state</span>  TanStack Query ⇄ json-server (db.json)   [bước 8]
+  ├── <span class="hl2">UI state</span>      Zustand: filter, search, theme            [bước 9]
+  └── <span class="hl2">Local state</span>   useState trong form / modal               [bước 3-4]`,
+`<span class="hl">Routes</span>   /  → Board          /tasks/:id → TaskDetail
+  │
+  ├── <span class="hl2">Server state</span>  TanStack Query ⇄ json-server (db.json)   [step 8]
+  ├── <span class="hl2">UI state</span>      Zustand: filter, search, theme            [step 9]
+  └── <span class="hl2">Local state</span>   useState inside form / modal              [steps 3-4]`)),
+    note(T('Cố ý đi đường vòng:', 'Deliberate detour:'), T('Bước 3 dùng <code>useState</code>, bước 7 refactor sang Context, bước 8 <em>bỏ</em> Context vì dữ liệu giờ là server state. Đây chính là cách một codebase thật tiến hoá, và là câu chuyện rất hay để kể khi phỏng vấn.', 'Step 3 uses <code>useState</code>, step 7 refactors to Context, step 8 <em>drops</em> Context because the data is now server state. That is how a real codebase evolves, and a great story for interviews.')),
+    h3(T('Chuẩn bị (làm một lần)', 'Setup (once)')),
+    pre(String.raw`
+npm create vite@latest taskflow -- --template react-ts
+cd taskflow
+git init && git add -A && git commit -m "init"
+
+npm i react-router-dom @tanstack/react-query @tanstack/react-virtual zustand
+npm i -D vitest jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event msw json-server@0.17.4
+`),
+    p(T('Thêm vào <code>package.json</code> mục scripts: <code>"api": "json-server --watch db.json --port 3001"</code>, và tạo <code>db.json</code> ở thư mục gốc (dùng từ bước 8):', 'Add to the <code>package.json</code> scripts: <code>"api": "json-server --watch db.json --port 3001"</code>, and create <code>db.json</code> in the project root (used from step 8):')),
+    pre(String.raw`
+{
+  "tasks": [
+    { "id": 1, "title": "Learn JSX", "done": true, "priority": "low", "description": "Read the JSX rules" },
+    { "id": 2, "title": "Build TaskFlow", "done": false, "priority": "high", "description": "One step per topic" },
+    { "id": 3, "title": "Write tests", "done": false, "priority": "medium", "description": "Vitest + RTL + MSW" }
+  ]
+}
+`),
+    h3(T('Cấu trúc thư mục khi hoàn thành', 'Final folder structure')),
+    diagram(`taskflow/
+├── <span class="hl">db.json</span>                    <span class="hl2">${T('API giả / fake API', 'fake API')}</span>
+├── vite.config.ts
+└── src/
+    ├── <span class="hl">types.ts</span>               [2]
+    ├── <span class="hl">api.ts</span>                 [8]
+    ├── components/            Badge, TaskCard, TaskForm, Modal, Tabs, ErrorBoundary
+    ├── hooks/                 useLocalStorage, useDebounce, useTasksQuery
+    ├── pages/                 Board, TaskDetail, NotFound
+    ├── store/<span class="hl">ui.ts</span>            [9]
+    └── test/                  setup, utils, handlers`),
+    h3(T('Quy tắc làm việc', 'Working rules')),
+    ul([
+      [T('Commit + tag mỗi bước', 'Commit + tag every step'), T('cuối mỗi Hands-on có lệnh <code>git tag step-N</code>; kẹt thì quay lại tag trước.', 'each Hands-on ends with <code>git tag step-N</code>; if you get stuck, return to the previous tag.')],
+      [T('Đi theo thứ tự', 'Follow the order'), T('bước sau dùng code của bước trước; đừng nhảy cóc.', 'each step builds on the previous one; do not skip ahead.')],
+      [T('Tự gõ code', 'Type the code yourself'), T('snippet chỉ là mốc; hãy tự hoàn thiện CSS và chi tiết xung quanh.', 'snippets are anchors; finish CSS and surrounding details yourself.')],
+      [T('Đọc "Hoàn thành khi"', 'Read "Done when"'), T('mỗi bước có tiêu chí kiểm tra để bạn biết mình đã hiểu đúng.', 'every step has acceptance checks so you know you got it.')]
+    ]),
+    note(T('Bắt đầu:', 'Start here:'), T('Chuyển sang chủ đề <strong>01 · Intro & JSX</strong>, đọc lý thuyết rồi làm bước 1 ở cuối trang.', 'Move to <strong>01 · Intro & JSX</strong>, read the theory, then do step 1 at the bottom of the page.'))
+  ].join(''); }
+},
+{
+  id: "intro-jsx",
+  stage: { vi: "GIAI ĐOẠN 1 · NỀN TẢNG", en: "STAGE 1 · FOUNDATIONS" },
+  label: { vi: "Giới thiệu & JSX", en: "Intro & JSX" },
+  eyebrow: "01 · Foundations",
+  qa: {
+    vi: [
+      ["React là gì? Khác gì framework như Angular?", "React là thư viện UI khai báo (declarative), component-based, chỉ lo phần view. Routing, data fetching, build... bạn tự chọn hoặc dùng framework bao quanh (Next.js, React Router). Angular là framework đầy đủ, có sẵn DI, router, forms."],
+      ["JSX là gì? Trình duyệt có hiểu JSX không?", "JSX là cú pháp mở rộng giống HTML trong JavaScript. Trình duyệt không hiểu; bundler (Babel/SWC/esbuild) biên dịch thành lời gọi hàm jsx(). Nó là biểu thức JS, không phải chuỗi hay template."],
+      ["Virtual DOM hoạt động thế nào?", "React giữ một cây object mô tả UI. Khi state đổi, nó render ra cây mới, so sánh (diff/reconciliation) với cây cũ rồi chỉ áp dụng phần thay đổi tối thiểu lên DOM thật."],
+      ["Vì sao dùng className thay vì class?", "class là từ khoá của JS nên JSX dùng className. Thuộc tính DOM theo camelCase (onClick, htmlFor)."]
+    ],
+    en: [
+      ["What is React and how is it different from a framework like Angular?", "React is a declarative, component-based UI library that only handles the view layer. Routing, data fetching and builds are your choice (or a framework such as Next.js or React Router). Angular is a full framework with DI, router and forms built in."],
+      ["What is JSX? Does the browser understand it?", "JSX is an HTML-like syntax extension for JavaScript. Browsers cannot run it; a compiler (Babel/SWC/esbuild) turns it into jsx() calls. It is a JS expression, not a string or template."],
+      ["How does the Virtual DOM work?", "React keeps a lightweight object tree describing the UI. On a state change it renders a new tree, diffs it against the previous one (reconciliation) and applies only the minimal changes to the real DOM."],
+      ["Why className instead of class?", "class is a reserved word in JS, so JSX uses className. DOM props use camelCase (onClick, htmlFor)."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Giới thiệu React & JSX', 'Introduction to React & JSX')),
+    p(T('<strong>React</strong> là thư viện JavaScript để xây dựng giao diện từ các <strong>component</strong> tái sử dụng. Bạn mô tả UI <em>trông như thế nào</em> với một state nhất định (declarative), React lo việc cập nhật DOM.',
+        '<strong>React</strong> is a JavaScript library for building UIs from reusable <strong>components</strong>. You describe what the UI <em>should look like</em> for a given state (declarative) and React updates the DOM for you.')),
+    cards([
+      [T('Declarative', 'Declarative'), T('UI = f(state). Mô tả kết quả, không viết từng bước thao tác DOM.', 'UI = f(state). Describe the result, not each DOM step.')],
+      [T('Component-based', 'Component-based'), T('Chia UI thành các khối nhỏ, độc lập, ghép lại như LEGO.', 'Split UI into small isolated pieces and compose them like LEGO.')],
+      [T('One-way data flow', 'One-way data flow'), T('Dữ liệu chảy một chiều từ cha xuống con qua props.', 'Data flows one way, parent to child, through props.')],
+      [T('Learn once, write anywhere', 'Learn once, write anywhere'), T('Web (react-dom), mobile (React Native), server (RSC).', 'Web (react-dom), mobile (React Native), server (RSC).')]
+    ]),
+    h3(T('Khởi tạo dự án', 'Project setup')),
+    p(T('Create React App đã bị ngừng. Hiện nay dùng <strong>Vite</strong> cho SPA, hoặc framework như <strong>Next.js / React Router (framework mode)</strong> khi cần SSR, routing tích hợp.',
+        'Create React App is deprecated. Use <strong>Vite</strong> for a SPA, or a framework such as <strong>Next.js / React Router (framework mode)</strong> when you need SSR and built-in routing.')),
+    pre(String.raw`
+npm create vite@latest my-app -- --template react-ts
+cd my-app && npm install && npm run dev
+`),
+    diagram(`my-app/
+├── <span class="hl">index.html</span>          <span class="hl2">// entry, có thẻ div#root</span>
+├── <span class="hl">src/main.tsx</span>        <span class="hl2">// createRoot(...).render(&lt;App /&gt;)</span>
+├── <span class="hl">src/App.tsx</span>         <span class="hl2">// component gốc</span>
+└── <span class="hl">vite.config.ts</span>`),
+    pre(String.raw`
+import { createRoot } from 'react-dom/client';
+import App from './App';
+
+createRoot(document.getElementById('root')).render(<App />);
+`),
+    h3(T('Quy tắc JSX', 'JSX rules')),
+    table([T('Quy tắc', 'Rule'), T('Ví dụ', 'Example')], [
+      [T('Một phần tử gốc (hoặc Fragment)', 'One root element (or a Fragment)'), '<code>&lt;&gt;...&lt;/&gt;</code>'],
+      [T('Đóng mọi thẻ', 'Close every tag'), '<code>&lt;img /&gt;</code>, <code>&lt;input /&gt;</code>'],
+      [T('Thuộc tính camelCase', 'camelCase attributes'), '<code>className</code>, <code>onClick</code>, <code>htmlFor</code>'],
+      [T('Biểu thức JS trong dấu ngoặc nhọn', 'JS expressions in braces'), '<code>{user.name}</code>, <code>{a + b}</code>'],
+      [T('style là object', 'style is an object'), '<code>style={{ color: "red" }}</code>']
+    ]),
+    pre(String.raw`
+function Greeting() {
+  const name = 'Thiet';
+  const isNew = true;
+  return (
+    <>
+      <h1 className="title">Hello, {name.toUpperCase()}!</h1>
+      {isNew && <span>Welcome aboard</span>}
+      <img src="/logo.svg" alt="logo" style={{ width: 40 }} />
+    </>
+  );
+}
+`),
+    note(T('Lưu ý:', 'Note:'), T('JSX tự động escape giá trị chèn vào nên an toàn trước XSS. <code>dangerouslySetInnerHTML</code> mới bỏ cơ chế này, chỉ dùng khi bạn tin tưởng nội dung.', 'JSX escapes embedded values by default, which protects against XSS. Only <code>dangerouslySetInnerHTML</code> bypasses it, so use it only with trusted content.')),
+    proj(L, 1,
+      T('Dựng khung TaskFlow bằng Vite và render giao diện tĩnh bằng JSX. 12 bước sau sẽ nâng cấp chính app này.', 'Scaffold TaskFlow with Vite and render a static UI in JSX. The next 12 steps upgrade this same app.'),
+      [
+        T('Làm theo mục <strong>00 · TaskFlow</strong>: tạo dự án, cài thư viện, chạy <code>npm run dev</code>.', 'Follow <strong>00 · TaskFlow</strong>: create the project, install the libraries, run <code>npm run dev</code>.'),
+        T('Xoá code mẫu của Vite. Trong <code>App.tsx</code> hiển thị tiêu đề, lời chào và danh sách 3 công việc viết cứng.', 'Delete the Vite sample code. In <code>App.tsx</code> show a title, a greeting and a hard-coded list of 3 tasks.'),
+        T('Dùng biểu thức <code>{}</code> và render có điều kiện để hiện dòng "3 tasks to go".', 'Use <code>{}</code> expressions and conditional rendering to show a "3 tasks to go" line.')
+      ],
+      pre(String.raw`
+// src/App.tsx
+export default function App() {
+  const user = 'Thiet';
+  const left = 3;
+
+  return (
+    <div className="app">
+      <header>
+        <h1>TaskFlow</h1>
+        <span>Hi, {user}</span>
+      </header>
+      <main>
+        <ul>
+          <li>Learn JSX</li>
+          <li>Build TaskFlow</li>
+          <li>Write tests</li>
+        </ul>
+        {left > 0 && <p>{left} tasks to go</p>}
+      </main>
+    </div>
+  );
+}
+`),
+      [
+        T('Trang hiển thị header và 3 công việc, console không có cảnh báo.', 'The page shows the header and 3 tasks with no console warnings.'),
+        T('Đổi <code>left</code> thành 0 thì dòng "tasks to go" biến mất.', 'Setting <code>left</code> to 0 hides the "tasks to go" line.')
+      ])
+  ].join(''); }
+},
+{
+  id: "components-props",
+  stage: { vi: "GIAI ĐOẠN 1 · NỀN TẢNG", en: "STAGE 1 · FOUNDATIONS" },
+  label: { vi: "Component & Props", en: "Components & Props" },
+  eyebrow: "02 · Foundations",
+  qa: {
+    vi: [
+      ["Props và state khác nhau thế nào?", "Props do cha truyền xuống, chỉ đọc (read-only) với component nhận. State là dữ liệu nội bộ của component, đổi được qua setter và gây re-render."],
+      ["Tại sao component phải là hàm thuần (pure)?", "Cùng props/state phải cho cùng JSX và không có side effect khi render. Nhờ vậy React có thể render lại, tạm dừng hay bỏ qua render an toàn (Strict Mode, concurrent)."],
+      ["children prop dùng để làm gì?", "Cho phép component bọc và hiển thị nội dung bất kỳ do cha truyền vào giữa thẻ mở/đóng, nền tảng của composition (Card, Layout, Modal)."],
+      ["Composition khác inheritance thế nào trong React?", "React khuyến khích ghép component qua props/children thay vì kế thừa class. Linh hoạt hơn và không cần chia sẻ hành vi qua cây kế thừa."]
+    ],
+    en: [
+      ["How do props and state differ?", "Props are passed from the parent and are read-only for the receiver. State is internal to a component, changed via a setter, and triggers a re-render."],
+      ["Why must components be pure functions?", "Same props/state must yield the same JSX with no side effects during render. That lets React safely re-run, pause or skip renders (Strict Mode, concurrent rendering)."],
+      ["What is the children prop for?", "It lets a component wrap whatever content the parent places between its tags, the basis of composition (Card, Layout, Modal)."],
+      ["Composition vs inheritance in React?", "React favors composing components through props/children over class inheritance. It is more flexible and avoids deep hierarchies."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Component & Props', 'Components & Props')),
+    p(T('Component là hàm JavaScript trả về JSX. Tên phải <strong>viết hoa chữ cái đầu</strong> để React phân biệt với thẻ HTML. Props là tham số đầu vào, truyền như thuộc tính JSX.',
+        'A component is a JavaScript function that returns JSX. Its name must <strong>start with a capital letter</strong> so React can tell it from an HTML tag. Props are its inputs, passed like JSX attributes.')),
+    pre(String.raw`
+type ButtonProps = {
+  label: string;
+  variant?: 'primary' | 'ghost';
+  onClick?: () => void;
+};
+
+function Button({ label, variant = 'primary', onClick }: ButtonProps) {
+  return <button className={'btn btn-' + variant} onClick={onClick}>{label}</button>;
+}
+
+<Button label="Save" onClick={() => console.log('saved')} />
+`),
+    diagram(`<span class="hl">App</span>
+├── <span class="hl2">Header</span>
+├── <span class="hl2">Sidebar</span>
+└── <span class="hl2">Main</span>
+    ├── <span class="hl">ProductList</span> ──props──▶ <span class="hl2">ProductCard</span> × n
+    └── <span class="hl">Footer</span>`),
+    h3(T('Composition với children', 'Composition with children')),
+    pre(String.raw`
+function Card({ title, children }) {
+  return (
+    <section className="card">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+<Card title="Profile">
+  <Avatar src={user.avatar} />
+  <p>{user.bio}</p>
+</Card>
+`),
+    h3(T('Props vs State', 'Props vs State')),
+    table([T('', ''), 'Props', 'State'], [
+      [T('Nguồn', 'Source'), T('Từ component cha', 'From the parent'), T('Nội bộ component', 'Owned by the component')],
+      [T('Có thể sửa?', 'Mutable?'), T('Không (read-only)', 'No (read-only)'), T('Có, qua setter', 'Yes, via setter')],
+      [T('Gây re-render', 'Triggers re-render'), T('Khi cha truyền giá trị mới', 'When parent passes new values'), T('Khi gọi setter', 'When the setter is called')]
+    ]),
+    note(T('Lưu ý:', 'Note:'), T('Không bao giờ sửa trực tiếp props (<code>props.items.push(...)</code>). Muốn thay đổi, hãy yêu cầu cha đổi qua callback prop (<code>onChange</code>).', 'Never mutate props (<code>props.items.push(...)</code>). To change data, ask the parent through a callback prop (<code>onChange</code>).')),
+    proj(L, 2,
+      T('Tách giao diện thành các component có props và <code>children</code>.', 'Split the UI into components that use props and <code>children</code>.'),
+      [
+        T('Tạo <code>src/types.ts</code> với kiểu <code>Task</code> và <code>Priority</code>.', 'Create <code>src/types.ts</code> with the <code>Task</code> and <code>Priority</code> types.'),
+        T('Tạo <code>Badge</code>, <code>TaskCard</code>, <code>Header</code> và <code>Layout</code> (nhận <code>children</code>).', 'Create <code>Badge</code>, <code>TaskCard</code>, <code>Header</code> and <code>Layout</code> (accepting <code>children</code>).'),
+        T('Trong <code>App</code>, khai báo mảng <code>initialTasks</code> và render bằng <code>map</code> với <code>key</code> là <code>id</code>.', 'In <code>App</code>, declare an <code>initialTasks</code> array and render it with <code>map</code>, using <code>id</code> as the <code>key</code>.')
+      ],
+      pre(String.raw`
+// src/types.ts
+export type Priority = 'low' | 'medium' | 'high';
+export type Task = { id: number; title: string; done: boolean; priority: Priority; description?: string };
+
+// src/components/TaskCard.tsx
+import type { Task } from '../types';
+import { Badge } from './Badge';
+
+export function TaskCard({ task }: { task: Task }) {
+  return (
+    <li className="task-card">
+      <Badge tone={task.priority}>{task.priority}</Badge>
+      <span>{task.title}</span>
+    </li>
+  );
+}
+
+// src/components/Layout.tsx
+export function Layout({ children }: { children: React.ReactNode }) {
+  return <div className="app"><Header />{children}</div>;
+}
+`),
+      [
+        T('<code>App</code> chỉ còn ghép component, không còn JSX chi tiết của từng card.', '<code>App</code> only composes components; no card JSX is left inside it.'),
+        T('Đổi <code>priority</code> của một task thì màu <code>Badge</code> đổi theo.', 'Changing a task <code>priority</code> changes the <code>Badge</code> colour.')
+      ])
+  ].join(''); }
+},
+{
+  id: "state-events",
+  stage: { vi: "GIAI ĐOẠN 1 · NỀN TẢNG", en: "STAGE 1 · FOUNDATIONS" },
+  label: { vi: "State & Sự kiện", en: "State & Events" },
+  eyebrow: "03 · Foundations",
+  qa: {
+    vi: [
+      ["Vì sao setState là bất đồng bộ / được gom nhóm (batching)?", "React gom nhiều lần cập nhật trong cùng event handler thành một lần render để tăng hiệu năng. State trong closure của lần render hiện tại là một snapshot, không đổi ngay sau khi gọi setter."],
+      ["Khi nào dùng functional update setCount(c => c + 1)?", "Khi state mới phụ thuộc state cũ, nhất là gọi setter nhiều lần liên tiếp hoặc trong closure cũ (setTimeout, effect). Hàm nhận giá trị mới nhất."],
+      ["Tại sao không được mutate state trực tiếp?", "React so sánh bằng tham chiếu (Object.is). Nếu mutate object/array cũ, tham chiếu không đổi nên React không re-render và memo bị sai. Luôn tạo object/array mới."],
+      ["Quy tắc của Hooks là gì?", "Chỉ gọi hook ở cấp cao nhất của component hoặc custom hook, không trong if/for/hàm lồng, và chỉ trong function component hoặc custom hook, vì React dựa vào thứ tự gọi để gắn state."]
+    ],
+    en: [
+      ["Why are state updates batched / asynchronous?", "React batches multiple updates in one handler into a single render for performance. State inside a render's closure is a snapshot and does not change right after calling the setter."],
+      ["When do you use the functional update setCount(c => c + 1)?", "When the next state depends on the previous one, especially for several consecutive updates or stale closures (setTimeout, effects). The function receives the latest value."],
+      ["Why must you not mutate state directly?", "React compares by reference (Object.is). Mutating the old object/array keeps the same reference, so React skips the re-render and memoization breaks. Always create a new object/array."],
+      ["What are the Rules of Hooks?", "Call hooks only at the top level of a component or custom hook, never inside conditions, loops or nested functions, and only from function components or custom hooks, because React relies on call order to attach state."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('State & Xử lý sự kiện', 'State & Event Handling')),
+    p(T('<code>useState</code> cho component một "bộ nhớ". Khi gọi setter, React lên lịch render lại với giá trị mới. Mỗi lần render có một <strong>snapshot</strong> state riêng.',
+        '<code>useState</code> gives a component a "memory". Calling the setter schedules a re-render with the new value. Each render sees its own <strong>snapshot</strong> of state.')),
+    codeDemo('counter', String.raw`
+import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  const addThree = () => {
+    setCount(count + 1);          // uses snapshot: 0 + 1
+    setCount(count + 1);          // still 0 + 1  -> result 1
+    setCount(c => c + 1);         // queue: +1 on latest -> 2
+    setCount(c => c + 1);         // -> 3
+  };
+
+  return <button onClick={addThree}>Clicked {count} times</button>;
+}
+`),
+    h3(T('Cập nhật state bất biến (immutable)', 'Immutable updates')),
+    table([T('Kiểu', 'Type'), T('Thêm', 'Add'), T('Xoá', 'Remove'), T('Sửa', 'Update')], [
+      [T('Mảng', 'Array'), '<code>[...list, item]</code>', '<code>list.filter(x =&gt; x.id !== id)</code>', '<code>list.map(x =&gt; x.id === id ? {...x, done: true} : x)</code>'],
+      [T('Object', 'Object'), '<code>{...obj, key: v}</code>', T('<code>const {k, ...rest} = obj</code>', '<code>const {k, ...rest} = obj</code>'), T('Object lồng: spread từng cấp', 'Nested: spread each level')]
+    ]),
+    h3(T('Sự kiện', 'Events')),
+    pre(String.raw`
+function Form() {
+  const [text, setText] = useState('');
+
+  function handleSubmit(e) {
+    e.preventDefault();               // stop page reload
+    console.log('submit', text);
+    setText('');
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={text} onChange={e => setText(e.target.value)} />
+      <button type="submit">Add</button>
+    </form>
+  );
+}
+`),
+    cards([
+      [T('Truyền hàm, không gọi hàm', 'Pass, do not call'), T('<code>onClick={fn}</code> đúng; <code>onClick={fn()}</code> chạy ngay khi render.', '<code>onClick={fn}</code> is right; <code>onClick={fn()}</code> runs during render.')],
+      [T('Synthetic event', 'Synthetic events'), T('Bao quanh event gốc, cùng API trên mọi trình duyệt; nổi bọt (bubble) như DOM.', 'Wrapper over the native event with a consistent API; bubbles like the DOM.')],
+      [T('Lifting state up', 'Lifting state up'), T('Hai component cần cùng dữ liệu: đưa state lên cha chung rồi truyền xuống qua props.', 'When two components need the same data, move state to their common parent and pass it down.')]
+    ]),
+    note(T('Lưu ý:', 'Note:'), T('Khởi tạo tốn kém? Dùng lazy initializer: <code>useState(() =&gt; readFromStorage())</code> để hàm chỉ chạy một lần.', 'Expensive initial value? Use a lazy initializer: <code>useState(() =&gt; readFromStorage())</code> so it only runs once.')),
+    proj(L, 3,
+      T('Biến danh sách tĩnh thành dữ liệu sống: thêm, hoàn thành, xoá task.', 'Turn the static list into live data: add, complete and delete tasks.'),
+      [
+        T('Đưa <code>tasks</code> vào <code>useState</code> ở <code>App</code> (lifting state up).', 'Move <code>tasks</code> into <code>useState</code> in <code>App</code> (lifting state up).'),
+        T('Viết <code>toggle</code>, <code>remove</code>, <code>add</code> bằng cập nhật bất biến và truyền xuống <code>TaskCard</code> qua callback props.', 'Write <code>toggle</code>, <code>remove</code>, <code>add</code> with immutable updates and pass them down to <code>TaskCard</code> as callback props.'),
+        T('Thêm nút "Add sample task" tạm để thử (form thật làm ở bước 4).', 'Add a temporary "Add sample task" button to try it (the real form comes in step 4).')
+      ],
+      pre(String.raw`
+const [tasks, setTasks] = useState<Task[]>(initialTasks);
+
+const toggle = (id: number) =>
+  setTasks(ts => ts.map(t => (t.id === id ? { ...t, done: !t.done } : t)));
+
+const remove = (id: number) =>
+  setTasks(ts => ts.filter(t => t.id !== id));
+
+const add = (title: string) =>
+  setTasks(ts => [...ts, { id: Date.now(), title, done: false, priority: 'medium' }]);
+
+// TaskCard props: { task, onToggle, onDelete }
+<TaskCard key={t.id} task={t} onToggle={() => toggle(t.id)} onDelete={() => remove(t.id)} />
+`),
+      [
+        T('Bấm một task thì chỉ task đó đổi trạng thái hoàn thành (gạch ngang).', 'Clicking a task toggles only that task (strike-through).'),
+        T('Xoá một task ở giữa danh sách không làm các task khác sai trạng thái.', 'Deleting a task in the middle does not corrupt the others.')
+      ])
+  ].join(''); }
+},
+{
+  id: "lists-forms",
+  stage: { vi: "GIAI ĐOẠN 1 · NỀN TẢNG", en: "STAGE 1 · FOUNDATIONS" },
+  label: { vi: "List, điều kiện & Form", en: "Lists, Conditionals & Forms" },
+  eyebrow: "04 · Foundations",
+  qa: {
+    vi: [
+      ["Tại sao cần key khi render list? Có nên dùng index làm key?", "key giúp React nhận diện item nào thêm/xoá/đổi chỗ để giữ đúng state và DOM. Dùng id ổn định, duy nhất. Index chỉ ổn khi list tĩnh, không sắp xếp/lọc/chèn vì sẽ gắn nhầm state."],
+      ["Controlled và uncontrolled component khác nhau thế nào?", "Controlled: giá trị input nằm trong state React (value + onChange). Uncontrolled: DOM giữ giá trị, đọc qua ref hoặc FormData. Controlled dễ validate, uncontrolled ít re-render hơn."],
+      ["Vì sao {count && <X />} có thể in ra số 0?", "0 là falsy nhưng vẫn là giá trị render được nên React hiển thị '0'. Dùng count > 0 && ... hoặc toán tử ba ngôi."],
+      ["Khi nào dùng thư viện form như React Hook Form?", "Form lớn, nhiều validation, cần hiệu năng (ít re-render) và tích hợp schema (Zod/Yup). Form nhỏ thì useState là đủ."]
+    ],
+    en: [
+      ["Why does a list need keys? Should you use the index?", "Keys let React identify which items were added, removed or moved so it keeps the right state and DOM. Use a stable unique id. Index is only safe for static lists, never when sorting/filtering/inserting, because state attaches to the wrong item."],
+      ["Controlled vs uncontrolled components?", "Controlled: the input value lives in React state (value + onChange). Uncontrolled: the DOM owns the value, read via ref or FormData. Controlled eases validation; uncontrolled re-renders less."],
+      ["Why can {count && <X />} print 0?", "0 is falsy but still a renderable value, so React shows '0'. Use count > 0 && ... or a ternary."],
+      ["When should you reach for React Hook Form?", "Large forms with lots of validation, performance needs (fewer re-renders) and schema integration (Zod/Yup). For small forms useState is enough."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Render điều kiện, danh sách & Form', 'Conditional Rendering, Lists & Forms')),
+    h3(T('Render có điều kiện', 'Conditional rendering')),
+    pre(String.raw`
+function Status({ user, loading, error }) {
+  if (loading) return <Spinner />;           // early return
+  if (error) return <p className="err">{error.message}</p>;
+
+  return (
+    <div>
+      {user ? <Welcome user={user} /> : <LoginButton />}   {/* ternary */}
+      {user?.isAdmin && <AdminPanel />}                    {/* && */}
+    </div>
+  );
+}
+`),
+    h3(T('Render danh sách', 'Rendering lists')),
+    pre(String.raw`
+function TodoList({ todos, onToggle }) {
+  return (
+    <ul>
+      {todos.map(todo => (
+        <li key={todo.id} onClick={() => onToggle(todo.id)}>
+          {todo.done ? '✔' : '○'} {todo.title}
+        </li>
+      ))}
+    </ul>
+  );
+}
+`),
+    note('key:', T('Phải <strong>ổn định, duy nhất giữa các anh em</strong>, không dùng <code>Math.random()</code> hay index nếu list thay đổi thứ tự. Đổi key sẽ buộc React huỷ và tạo lại component (cách reset state hữu ích).', 'Must be <strong>stable and unique among siblings</strong>. Avoid <code>Math.random()</code> or the index when order changes. Changing a key makes React destroy and recreate the component (a handy way to reset state).')),
+    h3(T('Form', 'Forms')),
+    table([T('', ''), 'Controlled', 'Uncontrolled'], [
+      [T('Nguồn sự thật', 'Source of truth'), 'React state', 'DOM'],
+      [T('Cách đọc', 'Reading'), '<code>value</code> + <code>onChange</code>', '<code>ref</code> / <code>FormData</code>'],
+      [T('Phù hợp', 'Best for'), T('Validate tức thì, input phụ thuộc nhau', 'Instant validation, dependent inputs'), T('Form đơn giản, file input, hiệu năng', 'Simple forms, file inputs, performance')]
+    ]),
+    codeDemo('signup', String.raw`
+function Signup() {
+  const [form, setForm] = useState({ email: '', agree: false });
+
+  const onChange = e => {
+    const { name, type, value, checked } = e.target;
+    setForm(f => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
+  };
+
+  return (
+    <form onSubmit={e => { e.preventDefault(); save(form); }}>
+      <input name="email" value={form.email} onChange={onChange} />
+      <label><input type="checkbox" name="agree" checked={form.agree} onChange={onChange} /> OK</label>
+      <button disabled={!form.agree}>Sign up</button>
+    </form>
+  );
+}
+`),
+    proj(L, 4,
+      T('Thêm form tạo task có validate, bộ lọc và empty state.', 'Add a validated create form, filters and an empty state.'),
+      [
+        T('Viết <code>TaskForm</code> dạng controlled: <code>title</code> và <code>priority</code>; title tối thiểu 3 ký tự, hiện lỗi nếu sai.', 'Write a controlled <code>TaskForm</code> with <code>title</code> and <code>priority</code>; the title needs at least 3 characters and shows an error otherwise.'),
+        T('Thêm bộ lọc All / Active / Done bằng state <code>filter</code>.', 'Add All / Active / Done filters with a <code>filter</code> state.'),
+        T('Hiện empty state khi danh sách sau lọc rỗng, và bộ đếm "x of y done".', 'Show an empty state when the filtered list is empty, plus an "x of y done" counter.')
+      ],
+      pre(String.raw`
+// src/components/TaskForm.tsx
+export function TaskForm({ onSubmit }: { onSubmit: (title: string, priority: Priority) => void }) {
+  const [title, setTitle] = useState('');
+  const [priority, setPriority] = useState<Priority>('medium');
+  const [error, setError] = useState('');
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (title.trim().length < 3) return setError('Title needs at least 3 characters');
+    onSubmit(title.trim(), priority);
+    setTitle('');
+    setError('');
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={title} onChange={e => setTitle(e.target.value)} placeholder="New task..." />
+      <select value={priority} onChange={e => setPriority(e.target.value as Priority)}>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button type="submit">Add</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}
+`),
+      [
+        T('Không thêm được task rỗng hoặc dưới 3 ký tự; lỗi biến mất sau khi thêm thành công.', 'Empty or shorter-than-3 titles are rejected; the error clears after a successful add.'),
+        T('Lọc Done / Active đúng, và xoá task giữa list vẫn đúng nhờ <code>key</code>.', 'Done / Active filters work and deleting a task mid-list stays correct thanks to <code>key</code>.')
+      ])
+  ].join(''); }
+},
+{
+  id: "useeffect",
+  stage: { vi: "GIAI ĐOẠN 2 · HOOKS", en: "STAGE 2 · HOOKS" },
+  label: { vi: "useEffect & vòng đời", en: "useEffect & Lifecycle" },
+  eyebrow: "05 · Hooks",
+  qa: {
+    vi: [
+      ["useEffect chạy khi nào? Mảng dependency có tác dụng gì?", "Chạy sau khi React commit DOM. Không có mảng: sau mọi render. Mảng rỗng []: sau lần mount đầu. Có biến: khi một biến trong mảng đổi (so sánh Object.is)."],
+      ["Cleanup function dùng để làm gì và chạy khi nào?", "Dọn side effect (huỷ subscription, clearInterval, abort fetch). Chạy trước lần chạy effect kế tiếp và khi unmount."],
+      ["Vì sao effect chạy 2 lần trong development?", "Strict Mode cố ý mount, unmount, mount lại để phát hiện effect thiếu cleanup. Production chỉ chạy một lần. Hãy viết effect idempotent có cleanup."],
+      ["Khi nào KHÔNG nên dùng useEffect?", "Khi tính toán được từ props/state (tính trực tiếp trong render hoặc useMemo), khi xử lý sự kiện người dùng (đặt trong event handler), hoặc reset state theo prop (dùng key). Effect dành cho đồng bộ với hệ thống bên ngoài."]
+    ],
+    en: [
+      ["When does useEffect run? What does the dependency array do?", "After React commits to the DOM. No array: after every render. Empty []: after the first mount. With values: when any value changes (Object.is comparison)."],
+      ["What is the cleanup function and when does it run?", "It tears down side effects (unsubscribe, clearInterval, abort fetch). It runs before the next effect run and on unmount."],
+      ["Why does an effect run twice in development?", "Strict Mode deliberately mounts, unmounts and re-mounts to reveal effects missing cleanup. Production runs once. Write idempotent effects with cleanup."],
+      ["When should you NOT use useEffect?", "When the value can be derived from props/state (compute during render or useMemo), for user-event logic (use an event handler), or to reset state on prop change (use a key). Effects are for syncing with external systems."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2('useEffect'),
+    p(T('<code>useEffect</code> cho phép <strong>đồng bộ component với hệ thống bên ngoài</strong> React: gọi API, đăng ký sự kiện, timer, thao tác DOM thủ công, WebSocket.', '<code>useEffect</code> lets a component <strong>synchronize with systems outside React</strong>: API calls, event listeners, timers, manual DOM work, WebSockets.')),
+    table([T('Dependency', 'Dependency'), T('Chạy khi', 'Runs'), T('Dùng cho', 'Used for')], [
+      [T('<em>không có mảng</em>', '<em>no array</em>'), T('Sau mọi lần render', 'After every render'), T('Hiếm khi cần', 'Rarely needed')],
+      ['<code>[]</code>', T('Sau lần mount đầu', 'After the first mount'), T('Khởi tạo một lần, subscribe', 'One-time setup, subscriptions')],
+      ['<code>[a, b]</code>', T('Khi <code>a</code> hoặc <code>b</code> đổi', 'When <code>a</code> or <code>b</code> changes'), T('Đồng bộ theo dữ liệu', 'Data-driven sync')]
+    ]),
+    diagram(`render ──▶ <span class="hl">commit DOM</span> ──▶ <span class="hl2">effect chạy / runs</span>
+   ▲                                  │
+   └──── deps đổi / deps change ◀─────┘
+        <span class="hl">cleanup</span> chạy trước effect mới và khi unmount`),
+    pre(String.raw`
+function UserProfile({ userId }) {
+  const [user, setUser] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch('/api/users/' + userId, { signal: controller.signal })
+      .then(r => r.json())
+      .then(setUser)
+      .catch(err => { if (err.name !== 'AbortError') setError(err); });
+
+    return () => controller.abort();        // cleanup: cancel stale request
+  }, [userId]);
+
+  if (error) return <p>Failed</p>;
+  return user ? <h1>{user.name}</h1> : <p>Loading...</p>;
+}
+`),
+    h3(T('Ví dụ: lắng nghe sự kiện & timer', 'Example: listeners & timers')),
+    codeDemo('effect', String.raw`
+useEffect(() => {
+  const onResize = () => setWidth(window.innerWidth);
+  window.addEventListener('resize', onResize);
+  return () => window.removeEventListener('resize', onResize);
+}, []);
+
+useEffect(() => {
+  const id = setInterval(() => setSeconds(s => s + 1), 1000);   // functional update avoids stale closure
+  return () => clearInterval(id);
+}, []);
+`),
+    note(T('Bẫy thường gặp:', 'Common traps:'), T('(1) quên cleanup gây rò rỉ; (2) thiếu dependency tạo <em>stale closure</em> (ESLint <code>react-hooks/exhaustive-deps</code> sẽ cảnh báo); (3) đặt object/hàm tạo mới mỗi render vào deps gây effect chạy vô hạn; (4) fetch dữ liệu thủ công dễ lỗi race condition, nên cân nhắc TanStack Query.', '(1) missing cleanup leaks resources; (2) missing deps cause <em>stale closures</em> (ESLint <code>react-hooks/exhaustive-deps</code> warns); (3) objects/functions recreated every render in deps cause infinite loops; (4) hand-rolled fetching is prone to race conditions, so consider TanStack Query.')),
+    proj(L, 5,
+      T('Đồng bộ TaskFlow với thế giới bên ngoài: localStorage, tiêu đề tab, trạng thái mạng.', 'Sync TaskFlow with the outside world: localStorage, the tab title and network status.'),
+      [
+        T('Khởi tạo <code>tasks</code> bằng lazy initializer đọc từ <code>localStorage</code>; một <code>useEffect</code> ghi lại mỗi khi <code>tasks</code> đổi.', 'Initialize <code>tasks</code> with a lazy initializer reading <code>localStorage</code>; one <code>useEffect</code> writes it back whenever <code>tasks</code> changes.'),
+        T('Cập nhật <code>document.title</code> theo số việc còn lại.', 'Update <code>document.title</code> with the number of remaining tasks.'),
+        T('Thêm banner "Offline" lắng nghe sự kiện <code>online</code>/<code>offline</code> của <code>window</code>, nhớ cleanup.', 'Add an "Offline" banner listening to the <code>window</code> <code>online</code>/<code>offline</code> events, with proper cleanup.')
+      ],
+      pre(String.raw`
+const [tasks, setTasks] = useState<Task[]>(() => {
+  const raw = localStorage.getItem('taskflow:tasks');
+  return raw ? JSON.parse(raw) : initialTasks;
+});
+
+useEffect(() => {
+  localStorage.setItem('taskflow:tasks', JSON.stringify(tasks));
+}, [tasks]);
+
+useEffect(() => {
+  const left = tasks.filter(t => !t.done).length;
+  document.title = '(' + left + ') TaskFlow';
+}, [tasks]);
+
+const [online, setOnline] = useState(navigator.onLine);
+useEffect(() => {
+  const up = () => setOnline(true);
+  const down = () => setOnline(false);
+  window.addEventListener('online', up);
+  window.addEventListener('offline', down);
+  return () => {
+    window.removeEventListener('online', up);
+    window.removeEventListener('offline', down);
+  };
+}, []);
+`),
+      [
+        T('Tải lại trang (F5) không mất dữ liệu.', 'Reloading the page (F5) keeps your data.'),
+        T('Tiêu đề tab đổi theo số việc còn lại.', 'The tab title follows the remaining-task count.'),
+        T('DevTools &gt; Network &gt; Offline làm banner hiện ra, bật lại thì mất.', 'DevTools &gt; Network &gt; Offline shows the banner; going online hides it.')
+      ])
+  ].join(''); }
+},
+{
+  id: "perf-hooks",
+  stage: { vi: "GIAI ĐOẠN 2 · HOOKS", en: "STAGE 2 · HOOKS" },
+  label: { vi: "useRef, useMemo, useCallback", en: "useRef, useMemo, useCallback" },
+  eyebrow: "06 · Hooks",
+  qa: {
+    vi: [
+      ["useRef khác useState thế nào?", "Cả hai giữ giá trị qua các lần render, nhưng đổi ref.current KHÔNG gây re-render. Dùng ref cho DOM node, timer id, giá trị mutable không ảnh hưởng UI."],
+      ["useMemo và useCallback khác nhau thế nào?", "useMemo ghi nhớ KẾT QUẢ của một phép tính; useCallback ghi nhớ CHÍNH HÀM. useCallback(fn, deps) tương đương useMemo(() => fn, deps)."],
+      ["Có nên bọc mọi thứ bằng useMemo/useCallback?", "Không. Chúng có chi phí và làm code khó đọc. Dùng khi tính toán thật sự nặng, hoặc cần tham chiếu ổn định cho React.memo / dependency của hook. Hãy đo bằng Profiler trước."],
+      ["React.memo hoạt động ra sao?", "Bọc component để bỏ qua re-render nếu props không đổi (so sánh nông). Vô dụng nếu bạn truyền object/hàm mới mỗi lần mà không memo hoá."]
+    ],
+    en: [
+      ["How does useRef differ from useState?", "Both persist across renders, but changing ref.current does NOT trigger a re-render. Use refs for DOM nodes, timer ids and mutable values that do not affect the UI."],
+      ["useMemo vs useCallback?", "useMemo caches a computed VALUE; useCallback caches the FUNCTION itself. useCallback(fn, deps) equals useMemo(() => fn, deps)."],
+      ["Should you wrap everything in useMemo/useCallback?", "No. They have a cost and hurt readability. Use them for genuinely expensive calculations or when you need stable references for React.memo or hook dependencies. Measure with the Profiler first."],
+      ["How does React.memo work?", "It wraps a component to skip re-rendering when props are shallow-equal. It is useless if you pass a fresh object/function every time without memoizing it."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2('useRef · useMemo · useCallback'),
+    cards([
+      ['useRef', T('Hộp chứa giá trị mutable, bền qua các render, đổi không re-render. Trỏ tới DOM node.', 'A mutable box that persists across renders; changes do not re-render. Points at DOM nodes.')],
+      ['useMemo', T('Cache kết quả tính toán nặng, tính lại khi deps đổi.', 'Caches an expensive result and recomputes when deps change.')],
+      ['useCallback', T('Cache tham chiếu hàm để giữ props ổn định cho con đã memo.', 'Caches a function reference to keep props stable for memoized children.')],
+      ['React.memo', T('Bỏ qua render của con nếu props không đổi.', 'Skips a child render when props are unchanged.')]
+    ]),
+    h3('useRef'),
+    pre(String.raw`
+function SearchBox() {
+  const inputRef = useRef(null);
+  const renders = useRef(0);
+  renders.current += 1;                    // no re-render triggered
+
+  useEffect(() => { inputRef.current.focus(); }, []);
+
+  return <input ref={inputRef} placeholder="Search..." />;
+}
+`),
+    h3('useMemo + useCallback + React.memo'),
+    codeDemo('memo', String.raw`
+const Row = React.memo(function Row({ item, onSelect }) {
+  console.log('render row', item.id);
+  return <li onClick={() => onSelect(item.id)}>{item.name}</li>;
+});
+
+function List({ items, query }) {
+  const [selected, setSelected] = useState(null);
+
+  const visible = useMemo(
+    () => items.filter(i => i.name.toLowerCase().includes(query.toLowerCase())),
+    [items, query]
+  );
+
+  const handleSelect = useCallback(id => setSelected(id), []);   // stable reference
+
+  return <ul>{visible.map(i => <Row key={i.id} item={i} onSelect={handleSelect} />)}</ul>;
+}
+`),
+    table([T('Tình huống', 'Situation'), T('Công cụ', 'Tool')], [
+      [T('Cần tham chiếu tới DOM / lưu giá trị không ảnh hưởng UI', 'Need a DOM reference or a non-UI value'), '<code>useRef</code>'],
+      [T('Phép tính tốn kém dựa trên props/state', 'Expensive calculation from props/state'), '<code>useMemo</code>'],
+      [T('Truyền callback cho con đã <code>React.memo</code>', 'Callback to a <code>React.memo</code> child'), '<code>useCallback</code>'],
+      [T('Tránh render lại con khi props giống nhau', 'Skip child re-render for equal props'), '<code>React.memo</code>']
+    ]),
+    note(T('Lưu ý:', 'Note:'), T('<strong>React Compiler</strong> (bản 1.0) tự động memoize khi build, giúp giảm nhu cầu viết tay <code>useMemo</code>/<code>useCallback</code>. Vẫn nên hiểu cơ chế bên dưới.', 'The <strong>React Compiler</strong> (1.0) memoizes automatically at build time, reducing the need to hand-write <code>useMemo</code>/<code>useCallback</code>. Still understand the mechanism underneath.')),
+    proj(L, 6,
+      T('Chỉ tối ưu những chỗ cần thiết và <strong>đo bằng Profiler</strong> để chứng minh.', 'Optimize only where it matters and <strong>prove it with the Profiler</strong>.'),
+      [
+        T('<code>useRef</code>: tự focus lại ô nhập title sau khi thêm task.', '<code>useRef</code>: refocus the title input after adding a task.'),
+        T('<code>useMemo</code>: tính <code>visibleTasks</code> (đã lọc) và <code>stats</code> (tổng, xong, phần trăm).', '<code>useMemo</code>: compute <code>visibleTasks</code> (filtered) and <code>stats</code> (total, done, percent).'),
+        T('<code>React.memo</code> cho <code>TaskCard</code> + <code>useCallback</code> cho <code>toggle</code>/<code>remove</code> (nhận <code>id</code> làm tham số và dùng functional update để không phụ thuộc <code>tasks</code>).', '<code>React.memo</code> for <code>TaskCard</code> + <code>useCallback</code> for <code>toggle</code>/<code>remove</code> (take the <code>id</code> as an argument and use functional updates so they do not depend on <code>tasks</code>).'),
+        T('Mở Profiler, ghi lại khi bấm toggle một task.', 'Open the Profiler and record while toggling one task.')
+      ],
+      pre(String.raw`
+const inputRef = useRef<HTMLInputElement>(null);     // pass to TaskForm as a ref prop (React 19)
+
+const visibleTasks = useMemo(
+  () => tasks.filter(t => filter === 'all' || (filter === 'done') === t.done),
+  [tasks, filter]
+);
+
+const stats = useMemo(() => {
+  const done = tasks.filter(t => t.done).length;
+  return { total: tasks.length, done, percent: tasks.length ? Math.round((done / tasks.length) * 100) : 0 };
+}, [tasks]);
+
+const toggle = useCallback((id: number) =>
+  setTasks(ts => ts.map(t => (t.id === id ? { ...t, done: !t.done } : t))), []);
+const remove = useCallback((id: number) =>
+  setTasks(ts => ts.filter(t => t.id !== id)), []);
+
+// TaskCard now receives the id-based callbacks directly
+export const TaskCard = React.memo(function TaskCard({ task, onToggle, onDelete }: Props) {
+  /* ... */
+});
+`),
+      [
+        T('Profiler: toggle một task chỉ commit lại card đó (các card khác bị bỏ qua).', 'Profiler: toggling one task re-renders only that card (the others are skipped).'),
+        T('Ô title tự focus sau khi thêm, thanh thống kê hiện đúng phần trăm.', 'The title input refocuses after adding and the stats bar shows the right percentage.')
+      ])
+  ].join(''); }
+},
+{
+  id: "custom-hooks-context",
+  stage: { vi: "GIAI ĐOẠN 2 · HOOKS", en: "STAGE 2 · HOOKS" },
+  label: { vi: "Custom hook, useReducer, Context", en: "Custom Hooks, useReducer, Context" },
+  eyebrow: "07 · Hooks",
+  qa: {
+    vi: [
+      ["Custom hook là gì và có chia sẻ state giữa các component không?", "Là hàm bắt đầu bằng 'use' gọi các hook khác để tái sử dụng LOGIC. Mỗi lần gọi tạo state riêng biệt; nó chia sẻ logic chứ không chia sẻ state."],
+      ["Khi nào dùng useReducer thay useState?", "Khi state phức tạp (nhiều trường liên quan), nhiều kiểu cập nhật, hoặc logic chuyển trạng thái cần test/ tập trung. Reducer là hàm thuần (state, action) => state mới."],
+      ["Context có vấn đề hiệu năng gì?", "Mọi component dùng useContext đều re-render khi value của Provider đổi (theo tham chiếu). Giảm bằng cách tách context, memo hoá value, hoặc dùng thư viện state có selector."],
+      ["Context có thay thế được Redux không?", "Context chỉ là cơ chế truyền dữ liệu, không có selector, middleware hay devtools. Hợp với dữ liệu ít đổi (theme, auth, locale); state toàn cục thay đổi thường xuyên nên dùng Zustand/Redux."]
+    ],
+    en: [
+      ["What is a custom hook? Does it share state between components?", "A function starting with 'use' that calls other hooks to reuse LOGIC. Each call gets its own state; it shares logic, not state."],
+      ["When to prefer useReducer over useState?", "For complex state (several related fields), many update kinds, or transition logic you want centralized and testable. A reducer is a pure (state, action) => newState function."],
+      ["What is the performance concern with Context?", "Every component using useContext re-renders when the Provider value changes (by reference). Mitigate by splitting contexts, memoizing the value, or using a store with selectors."],
+      ["Can Context replace Redux?", "Context only transports data; it has no selectors, middleware or devtools. Great for rarely changing data (theme, auth, locale); frequently changing global state suits Zustand/Redux."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Custom Hook, useReducer & Context', 'Custom Hooks, useReducer & Context')),
+    h3('Custom hook'),
+    p(T('Tách logic dùng chung (có state + effect) ra hàm <code>useXxx</code>. Component chỉ còn lo phần hiển thị.', 'Extract shared logic (state + effects) into a <code>useXxx</code> function so components focus on rendering.')),
+    codeDemo('debounce', String.raw`
+function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : initial;
+  });
+  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)); }, [key, value]);
+  return [value, setValue];
+}
+
+function useDebounce(value, delay = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+  return debounced;
+}
+
+const [theme, setTheme] = useLocalStorage('theme', 'dark');
+`),
+    h3('useReducer'),
+    pre(String.raw`
+function cartReducer(state, action) {
+  switch (action.type) {
+    case 'add':    return [...state, { ...action.item, qty: 1 }];
+    case 'remove': return state.filter(i => i.id !== action.id);
+    case 'clear':  return [];
+    default: throw new Error('Unknown action ' + action.type);
+  }
+}
+
+const [cart, dispatch] = useReducer(cartReducer, []);
+dispatch({ type: 'add', item: { id: 7, name: 'Book' } });
+`),
+    h3('Context'),
+    diagram(`<span class="hl">ThemeContext.Provider value="dark"</span>
+└── Layout
+    └── Sidebar
+        └── <span class="hl2">Button</span>  ← useContext(ThemeContext)  ${T('không cần truyền props qua từng tầng', 'no prop drilling')}`),
+    pre(String.raw`
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const value = useMemo(() => ({ user, login: setUser, logout: () => setUser(null) }), [user]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}
+`),
+    table([T('Công cụ', 'Tool'), T('Khi nào', 'When')], [
+      ['<code>useState</code>', T('State đơn giản, cục bộ', 'Simple local state')],
+      ['<code>useReducer</code>', T('State phức tạp, nhiều hành động', 'Complex state, many actions')],
+      ['Context', T('Dữ liệu ít đổi, nhiều nơi cần (theme, auth, i18n)', 'Rarely-changing data needed widely (theme, auth, i18n)')],
+      [T('Store ngoài', 'External store'), T('Global state đổi thường xuyên, cần selector', 'Frequently changing global state needing selectors')]
+    ]),
+    note(T('Lưu ý:', 'Note:'), T('Tên custom hook <strong>bắt buộc</strong> bắt đầu bằng <code>use</code> để linter áp dụng Rules of Hooks. Từ React 19 có thể viết <code>&lt;AuthContext value={...}&gt;</code> thay cho <code>.Provider</code>.', 'A custom hook name <strong>must</strong> start with <code>use</code> so the linter enforces the Rules of Hooks. In React 19 you can write <code>&lt;AuthContext value={...}&gt;</code> instead of <code>.Provider</code>.')),
+    proj(L, 7,
+      T('Refactor: gom logic thành custom hook, reducer và Context.', 'Refactor: gather the logic into custom hooks, a reducer and Context.'),
+      [
+        T('Tách <code>useLocalStorage</code> (thay đoạn effect ở bước 5) và <code>useDebounce</code> (sẽ dùng cho ô tìm kiếm).', 'Extract <code>useLocalStorage</code> (replacing the step 5 effects) and <code>useDebounce</code> (for the search box later).'),
+        T('Chuyển logic task sang <code>tasksReducer</code> + <code>TasksProvider</code> + hook <code>useTasks()</code>; <code>App</code> không còn tự giữ <code>setTasks</code>.', 'Move task logic into <code>tasksReducer</code> + <code>TasksProvider</code> + a <code>useTasks()</code> hook; <code>App</code> no longer owns <code>setTasks</code>.'),
+        T('Thêm <code>ThemeContext</code> với nút đổi dark/light, lưu bằng <code>useLocalStorage</code>.', 'Add a <code>ThemeContext</code> with a dark/light toggle persisted via <code>useLocalStorage</code>.')
+      ],
+      pre(String.raw`
+type Action =
+  | { type: 'add'; title: string; priority: Priority }
+  | { type: 'toggle'; id: number }
+  | { type: 'remove'; id: number };
+
+function tasksReducer(state: Task[], action: Action): Task[] {
+  switch (action.type) {
+    case 'add':    return [...state, { id: Date.now(), title: action.title, priority: action.priority, done: false }];
+    case 'toggle': return state.map(t => (t.id === action.id ? { ...t, done: !t.done } : t));
+    case 'remove': return state.filter(t => t.id !== action.id);
+  }
+}
+
+const TasksCtx = createContext<{ tasks: Task[]; dispatch: React.Dispatch<Action> } | null>(null);
+
+export function TasksProvider({ children }: { children: React.ReactNode }) {
+  const [stored, setStored] = useLocalStorage<Task[]>('taskflow:tasks', initialTasks);
+  const [tasks, dispatch] = useReducer(tasksReducer, stored);
+  useEffect(() => setStored(tasks), [tasks]);
+  return <TasksCtx.Provider value={{ tasks, dispatch }}>{children}</TasksCtx.Provider>;
+}
+
+export const useTasks = () => useContext(TasksCtx)!;
+`),
+      [
+        T('<code>App</code> không còn <code>useState</code> cho tasks; <code>TaskList</code> và <code>TaskForm</code> tự gọi <code>useTasks()</code> (hết prop drilling).', '<code>App</code> no longer has task <code>useState</code>; <code>TaskList</code> and <code>TaskForm</code> call <code>useTasks()</code> themselves (no prop drilling).'),
+        T('Theme được giữ sau khi F5.', 'The theme survives a reload.')
+      ])
+  ].join(''); }
+},
+{
+  id: "routing-data",
+  stage: { vi: "GIAI ĐOẠN 3 · TRUNG CẤP", en: "STAGE 3 · INTERMEDIATE" },
+  label: { vi: "Routing & lấy dữ liệu", en: "Routing & Data Fetching" },
+  eyebrow: "08 · Intermediate",
+  qa: {
+    vi: [
+      ["Client-side routing hoạt động thế nào?", "Router chặn điều hướng, dùng History API (pushState) đổi URL không tải lại trang, rồi render component khớp route. Cần server trả index.html cho mọi đường dẫn (fallback)."],
+      ["Vì sao nên dùng TanStack Query thay vì useEffect + fetch?", "Nó cung cấp cache, dedupe request, retry, refetch khi focus, trạng thái loading/error, invalidate và mutation sẵn có, tránh race condition và boilerplate."],
+      ["staleTime và gcTime (cacheTime) khác nhau thế nào?", "staleTime: bao lâu dữ liệu còn 'tươi' (không refetch). gcTime: bao lâu dữ liệu không còn observer được giữ trong cache trước khi bị dọn."],
+      ["Lazy loading route để làm gì?", "Tách bundle theo route bằng React.lazy + Suspense, chỉ tải code khi người dùng vào trang đó, giảm thời gian tải ban đầu."]
+    ],
+    en: [
+      ["How does client-side routing work?", "The router intercepts navigation, uses the History API (pushState) to change the URL without a reload, then renders the matching route component. The server must fall back to index.html for all paths."],
+      ["Why TanStack Query instead of useEffect + fetch?", "It provides caching, request deduping, retries, refetch on focus, loading/error states, invalidation and mutations out of the box, avoiding race conditions and boilerplate."],
+      ["staleTime vs gcTime (cacheTime)?", "staleTime: how long data is 'fresh' (no refetch). gcTime: how long unused (no observers) data stays in cache before garbage collection."],
+      ["Why lazy-load routes?", "Split bundles per route with React.lazy + Suspense so code loads only when the user visits that page, cutting initial load time."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Routing & Lấy dữ liệu', 'Routing & Data Fetching')),
+    h3('React Router'),
+    pre(String.raw`
+import { BrowserRouter, Routes, Route, Link, NavLink, useParams, useNavigate, Outlet } from 'react-router-dom';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <nav><NavLink to="/">Home</NavLink> <NavLink to="/users">Users</NavLink></nav>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/users" element={<UsersLayout />}>
+          <Route index element={<UserList />} />
+          <Route path=":id" element={<UserDetail />} />   {/* nested + dynamic */}
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+function UserDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>Back from user {id}</button>;
+}
+`),
+    cards([
+      ['useParams', T('Đọc tham số URL động như <code>:id</code>', 'Read dynamic URL params like <code>:id</code>')],
+      ['useSearchParams', T('Đọc/ghi query string <code>?page=2</code>', 'Read/write query string <code>?page=2</code>')],
+      ['Outlet', T('Vị trí render route con lồng nhau', 'Where nested child routes render')],
+      ['Protected route', T('Component bọc: chưa đăng nhập thì <code>&lt;Navigate to="/login" /&gt;</code>', 'Wrapper: if not logged in, <code>&lt;Navigate to="/login" /&gt;</code>')]
+    ]),
+    h3(T('Lấy dữ liệu với TanStack Query', 'Data fetching with TanStack Query')),
+    pre(String.raw`
+import { QueryClient, QueryClientProvider, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+const queryClient = new QueryClient();
+// <QueryClientProvider client={queryClient}><App /></QueryClientProvider>
+
+function Todos() {
+  const qc = useQueryClient();
+
+  const { data, isPending, error } = useQuery({
+    queryKey: ['todos'],
+    queryFn: () => fetch('/api/todos').then(r => r.json()),
+    staleTime: 60_000,
+  });
+
+  const addTodo = useMutation({
+    mutationFn: title => fetch('/api/todos', { method: 'POST', body: JSON.stringify({ title }) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['todos'] }),   // refetch list
+  });
+
+  if (isPending) return <p>Loading...</p>;
+  if (error) return <p>Error: {error.message}</p>;
+  return <ul>{data.map(t => <li key={t.id}>{t.title}</li>)}</ul>;
+}
+`),
+    table([T('Loại state', 'State kind'), T('Công cụ gợi ý', 'Suggested tool')], [
+      [T('<strong>Server state</strong> (dữ liệu từ API)', '<strong>Server state</strong> (API data)'), 'TanStack Query, SWR, RTK Query'],
+      [T('<strong>Client/UI state</strong>', '<strong>Client/UI state</strong>'), 'useState, Zustand, Redux Toolkit'],
+      [T('<strong>URL state</strong> (filter, page)', '<strong>URL state</strong> (filter, page)'), 'useSearchParams'],
+      [T('<strong>Form state</strong>', '<strong>Form state</strong>'), 'React Hook Form']
+    ]),
+    pre(String.raw`
+const Settings = lazy(() => import('./pages/Settings'));      // code splitting
+
+<Suspense fallback={<p>Loading page...</p>}>
+  <Routes><Route path="/settings" element={<Settings />} /></Routes>
+</Suspense>
+`),
+    note(T('Lưu ý:', 'Note:'), T('Tách <em>server state</em> khỏi <em>client state</em> là bước tư duy quan trọng: đừng copy dữ liệu API vào <code>useState</code>/Redux, hãy để thư viện query quản lý cache.', 'Separating <em>server state</em> from <em>client state</em> is a key mindset: do not copy API data into <code>useState</code>/Redux, let the query library own the cache.')),
+    proj(L, 8,
+      T('Chuyển dữ liệu lên server giả (json-server), dùng TanStack Query và thêm routing nhiều trang.', 'Move the data to a fake server (json-server), use TanStack Query and add multi-page routing.'),
+      [
+        T('Chạy API: <code>npm run api</code> (cổng 3001, dữ liệu trong <code>db.json</code>).', 'Run the API: <code>npm run api</code> (port 3001, data in <code>db.json</code>).'),
+        T('Viết <code>src/api.ts</code> và các hook <code>useTasksQuery</code>, <code>useTaskQuery(id)</code>, <code>useCreateTask</code>, <code>useToggleTask</code> (invalidate query sau mutation).', 'Write <code>src/api.ts</code> and the hooks <code>useTasksQuery</code>, <code>useTaskQuery(id)</code>, <code>useCreateTask</code>, <code>useToggleTask</code> (invalidate the query after a mutation).'),
+        T('<strong>Xoá <code>TasksProvider</code></strong>: dữ liệu giờ là server state thuộc TanStack Query.', '<strong>Delete <code>TasksProvider</code></strong>: the data is now server state owned by TanStack Query.'),
+        T('Thêm route <code>/</code> (Board), <code>/tasks/:id</code> (chi tiết), <code>*</code> (NotFound), dùng <code>NavLink</code>; hiển thị trạng thái loading và error.', 'Add routes <code>/</code> (Board), <code>/tasks/:id</code> (detail), <code>*</code> (NotFound) with <code>NavLink</code>; show loading and error states.')
+      ],
+      pre(String.raw`
+// src/api.ts
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+
+async function http<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...init });
+  if (!res.ok) throw new Error('Request failed: ' + res.status);
+  return res.json();
+}
+
+export const api = {
+  list: () => http<Task[]>('/tasks'),
+  get: (id: number) => http<Task>('/tasks/' + id),
+  create: (t: Omit<Task, 'id'>) => http<Task>('/tasks', { method: 'POST', body: JSON.stringify(t) }),
+  patch: (id: number, p: Partial<Task>) => http<Task>('/tasks/' + id, { method: 'PATCH', body: JSON.stringify(p) }),
+  remove: (id: number) => http<void>('/tasks/' + id, { method: 'DELETE' }),
+};
+
+// src/hooks/useTasksQuery.ts
+export const useTasksQuery = () => useQuery({ queryKey: ['tasks'], queryFn: api.list });
+
+export function useToggleTask() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (t: Task) => api.patch(t.id, { done: !t.done }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
+  });
+}
+`),
+      [
+        T('Dữ liệu còn nguyên sau khi tắt trình duyệt (nằm trong <code>db.json</code>).', 'Data survives closing the browser (it lives in <code>db.json</code>).'),
+        T('Mở thẳng <code>/tasks/2</code> hiển thị đúng chi tiết; URL sai hiện NotFound.', 'Opening <code>/tasks/2</code> directly shows the right detail; a bad URL shows NotFound.'),
+        T('Quay lại Board lần hai không còn spinner nhờ cache.', 'Returning to the Board a second time shows no spinner thanks to the cache.')
+      ])
+  ].join(''); }
+},
+{
+  id: "state-management",
+  stage: { vi: "GIAI ĐOẠN 3 · TRUNG CẤP", en: "STAGE 3 · INTERMEDIATE" },
+  label: { vi: "Quản lý state toàn cục", en: "Global State Management" },
+  eyebrow: "09 · Intermediate",
+  qa: {
+    vi: [
+      ["Prop drilling là gì và cách tránh?", "Truyền props qua nhiều tầng trung gian chỉ để tới component sâu bên dưới. Tránh bằng composition (children), Context, hoặc store toàn cục như Zustand/Redux."],
+      ["Redux Toolkit khác Redux truyền thống thế nào?", "RTK giảm boilerplate: configureStore, createSlice (reducer + action tự sinh), dùng Immer cho phép viết 'mutate' mà vẫn immutable, tích hợp sẵn thunk và RTK Query."],
+      ["Vì sao Zustand được ưa chuộng?", "API rất nhỏ, không cần Provider, truy cập state bằng selector nên chỉ re-render phần đăng ký, và dễ dùng ngoài React."],
+      ["Làm sao chọn giữa Context, Zustand và Redux?", "Dữ liệu ít đổi: Context. Global state vừa phải, muốn đơn giản: Zustand. Ứng dụng lớn, nhiều dev, cần devtools/time-travel, quy ước chặt: Redux Toolkit."]
+    ],
+    en: [
+      ["What is prop drilling and how to avoid it?", "Passing props through many intermediate layers just to reach a deep component. Avoid it with composition (children), Context, or a global store like Zustand/Redux."],
+      ["How is Redux Toolkit different from classic Redux?", "RTK cuts boilerplate: configureStore, createSlice (auto-generated reducers + actions), Immer lets you write 'mutating' code that stays immutable, with thunk and RTK Query built in."],
+      ["Why is Zustand popular?", "Tiny API, no Provider, selector-based subscriptions so only subscribers re-render, and it works outside React."],
+      ["How to choose between Context, Zustand and Redux?", "Rarely-changing data: Context. Moderate global state, want simplicity: Zustand. Large apps with many devs, devtools/time-travel and strict conventions: Redux Toolkit."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Quản lý state toàn cục', 'Global State Management')),
+    diagram(`<span class="hl">Prop drilling</span>                    <span class="hl2">Global store</span>
+App → A → B → C → <span class="hl">Leaf</span>             App ┬─ A
+ (props qua mọi tầng / through all layers)  ├─ B ─ <span class="hl2">Leaf ◀── store</span>
+                                  └─ C`),
+    h3('Zustand'),
+    pre(String.raw`
+import { create } from 'zustand';
+
+const useCartStore = create(set => ({
+  items: [],
+  add: item => set(s => ({ items: [...s.items, item] })),
+  clear: () => set({ items: [] }),
+}));
+
+function CartBadge() {
+  const count = useCartStore(s => s.items.length);   // re-renders only when length changes
+  return <span>{count}</span>;
+}
+`),
+    h3('Redux Toolkit'),
+    pre(String.raw`
+import { configureStore, createSlice } from '@reduxjs/toolkit';
+import { Provider, useSelector, useDispatch } from 'react-redux';
+
+const counter = createSlice({
+  name: 'counter',
+  initialState: { value: 0 },
+  reducers: {
+    increment: s => { s.value += 1; },               // Immer: safe "mutation"
+    addBy: (s, a) => { s.value += a.payload; },
+  },
+});
+export const { increment, addBy } = counter.actions;
+const store = configureStore({ reducer: { counter: counter.reducer } });
+
+function Counter() {
+  const value = useSelector(s => s.counter.value);
+  const dispatch = useDispatch();
+  return <button onClick={() => dispatch(increment())}>{value}</button>;
+}
+// <Provider store={store}><Counter /></Provider>
+`),
+    table([T('', ''), 'Context', 'Zustand', 'Redux Toolkit'], [
+      [T('Độ phức tạp', 'Complexity'), T('Thấp', 'Low'), T('Thấp', 'Low'), T('Trung bình', 'Medium')],
+      [T('Selector / tối ưu render', 'Selectors / render optimisation'), T('Không', 'No'), T('Có', 'Yes'), T('Có', 'Yes')],
+      [T('Devtools / middleware', 'Devtools / middleware'), T('Không', 'No'), T('Có (middleware)', 'Yes (middleware)'), T('Mạnh', 'Strong')],
+      [T('Phù hợp', 'Best for'), T('Theme, auth, locale', 'Theme, auth, locale'), T('App vừa, UI state', 'Mid-size apps, UI state'), T('App lớn, nhiều team', 'Large apps, many teams')]
+    ]),
+    note(T('Lưu ý:', 'Note:'), T('Đặt state ở mức thấp nhất có thể. Chỉ đưa lên toàn cục thứ thật sự được chia sẻ rộng. Dữ liệu từ server nên ở TanStack Query / RTK Query, không phải trong store UI.', 'Keep state as local as possible. Only promote what is truly shared widely to global. Server data belongs in TanStack Query / RTK Query, not the UI store.')),
+    proj(L, 9,
+      T('Đưa UI state (filter, search, theme) vào Zustand; server state vẫn ở TanStack Query.', 'Move UI state (filter, search, theme) into Zustand; server state stays in TanStack Query.'),
+      [
+        T('Tạo <code>useUIStore</code> chứa <code>filter</code>, <code>search</code>, <code>theme</code> cùng các action; bật middleware <code>persist</code>.', 'Create <code>useUIStore</code> with <code>filter</code>, <code>search</code>, <code>theme</code> and their actions; enable the <code>persist</code> middleware.'),
+        T('Xoá <code>ThemeContext</code> và state <code>filter</code> cục bộ. Áp theme bằng một effect đặt <code>data-theme</code> lên thẻ <code>&lt;html&gt;</code>.', 'Remove <code>ThemeContext</code> and the local <code>filter</code> state. Apply the theme with an effect that sets <code>data-theme</code> on <code>&lt;html&gt;</code>.'),
+        T('Dùng selector nhỏ như <code>useUIStore(s =&gt; s.filter)</code> để tránh re-render thừa. (Tuỳ chọn) làm lại một lần bằng Redux Toolkit để so sánh.', 'Use small selectors such as <code>useUIStore(s =&gt; s.filter)</code> to avoid extra renders. (Optional) redo it once with Redux Toolkit to compare.')
+      ],
+      pre(String.raw`
+// src/store/ui.ts
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+type UIState = {
+  filter: 'all' | 'active' | 'done';
+  search: string;
+  theme: 'dark' | 'light';
+  setFilter: (f: UIState['filter']) => void;
+  setSearch: (s: string) => void;
+  toggleTheme: () => void;
+};
+
+export const useUIStore = create<UIState>()(
+  persist(
+    set => ({
+      filter: 'all',
+      search: '',
+      theme: 'dark',
+      setFilter: filter => set({ filter }),
+      setSearch: search => set({ search }),
+      toggleTheme: () => set(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+    }),
+    { name: 'taskflow-ui', partialize: s => ({ theme: s.theme, filter: s.filter }) }
+  )
+);
+
+// usage
+const filter = useUIStore(s => s.filter);
+`),
+      [
+        T('Theme và filter còn nguyên sau F5; không còn Provider nào cho UI state.', 'Theme and filter survive a reload; no Provider is left for UI state.'),
+        T('Profiler: đổi theme không làm <code>TaskCard</code> render lại.', 'Profiler: switching the theme does not re-render any <code>TaskCard</code>.')
+      ])
+  ].join(''); }
+},
+{
+  id: "rendering-perf",
+  stage: { vi: "GIAI ĐOẠN 4 · NÂNG CAO", en: "STAGE 4 · ADVANCED" },
+  label: { vi: "Cơ chế render & hiệu năng", en: "Rendering Internals & Performance" },
+  eyebrow: "10 · Advanced",
+  qa: {
+    vi: [
+      ["Điều gì khiến một component re-render?", "State của nó đổi, component cha re-render (kể cả khi props giống, nếu không memo), hoặc Context nó dùng đổi giá trị. Props đổi chỉ là hệ quả của cha re-render."],
+      ["Reconciliation hoạt động theo heuristic nào?", "So sánh cây theo cấp: khác type thì huỷ cả cây con và tạo mới; cùng type thì giữ instance và cập nhật props; list dựa vào key để khớp item."],
+      ["Làm sao tối ưu list dài hàng nghìn dòng?", "Virtualization (react-window, TanStack Virtual) chỉ render phần nhìn thấy, kết hợp key ổn định, memo cho row, phân trang hoặc infinite scroll."],
+      ["Các cách giảm kích thước bundle?", "Code splitting (React.lazy, import()), tree shaking, lazy load route/thư viện nặng, phân tích bằng bundle visualizer, tránh import cả thư viện (import lodash-es theo hàm)."],
+      ["Render phase và commit phase khác nhau thế nào?", "Render: React gọi component để tính cây mới, phải thuần và có thể bị gián đoạn/ chạy lại. Commit: áp dụng thay đổi lên DOM và chạy layout effect/effect, đồng bộ."]
+    ],
+    en: [
+      ["What makes a component re-render?", "Its own state changes, its parent re-renders (even with identical props unless memoized), or a Context it consumes changes. Changed props are just a consequence of the parent re-rendering."],
+      ["What heuristics does reconciliation use?", "It compares trees level by level: different type destroys the subtree and rebuilds; same type keeps the instance and updates props; lists rely on keys to match items."],
+      ["How do you optimize a list of thousands of rows?", "Virtualization (react-window, TanStack Virtual) renders only visible rows, plus stable keys, memoized rows, pagination or infinite scroll."],
+      ["Ways to reduce bundle size?", "Code splitting (React.lazy, import()), tree shaking, lazy-loading heavy routes/libraries, a bundle visualizer, and avoiding whole-library imports (import lodash-es per function)."],
+      ["Render phase vs commit phase?", "Render: React calls components to compute the new tree; it must be pure and may be interrupted or repeated. Commit: applies changes to the DOM and runs layout effects/effects, synchronously."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Cơ chế render & tối ưu hiệu năng', 'Rendering Internals & Performance')),
+    diagram(`<span class="hl">Trigger</span>  state / props / context đổi (change)
+   ▼
+<span class="hl2">Render</span>   gọi component → cây element mới (pure, interruptible)
+   ▼
+<span class="hl">Reconcile</span> diff với cây cũ (type + key)
+   ▼
+<span class="hl2">Commit</span>   cập nhật DOM → layout effects → effects`),
+    h3(T('Quy tắc reconciliation', 'Reconciliation rules')),
+    ul([
+      [T('Khác kiểu phần tử', 'Different element type'), T('huỷ cây con cũ, mount cây mới (mất state)', 'old subtree destroyed, new one mounted (state lost)')],
+      [T('Cùng kiểu', 'Same type'), T('giữ instance, chỉ cập nhật thuộc tính thay đổi', 'instance kept, only changed attributes updated')],
+      ['key', T('định danh item trong list; đổi key = tạo lại component', 'identifies list items; new key = recreated component')]
+    ]),
+    h3(T('Bộ công cụ tối ưu', 'Optimization toolbox')),
+    table([T('Kỹ thuật', 'Technique'), T('Hiệu quả khi', 'Helps when'), T('Chi phí', 'Cost')], [
+      ['<code>React.memo</code>', T('Con nặng, props ít đổi', 'Heavy child, props rarely change'), T('So sánh props mỗi lần', 'Props comparison each render')],
+      ['<code>useMemo</code> / <code>useCallback</code>', T('Tính toán nặng, giữ tham chiếu ổn định', 'Heavy compute, stable references'), T('Bộ nhớ + độ phức tạp', 'Memory + complexity')],
+      [T('Đẩy state xuống thấp', 'Colocate state'), T('State chỉ dùng ở một nhánh nhỏ', 'State used by a small branch'), T('Gần như miễn phí', 'Nearly free')],
+      ['children / composition', T('Tránh render lại phần tĩnh khi state ở wrapper đổi', 'Avoid re-rendering static parts when wrapper state changes'), T('Miễn phí', 'Free')],
+      ['Virtualization', T('List/bảng rất dài', 'Very long lists/tables'), T('Thêm thư viện', 'Extra library')],
+      ['Code splitting', T('Giảm JS tải ban đầu', 'Reduce initial JS'), T('Có trạng thái loading', 'Loading states')]
+    ]),
+    pre(String.raw`
+// Colocate state: typing no longer re-renders <ExpensiveTree />
+function Page() {
+  return (
+    <>
+      <SearchInput />        {/* owns its own query state */}
+      <ExpensiveTree />
+    </>
+  );
+}
+
+// Or pass static content as children so it keeps the same reference
+function Wrapper({ children }) {
+  const [n, setN] = useState(0);
+  return <div onMouseMove={() => setN(n + 1)}>{children}</div>;
+}
+`),
+    note(T('Quy trình:', 'Process:'), T('<strong>Đo trước, tối ưu sau.</strong> Dùng React DevTools Profiler ("Why did this render?"), Lighthouse và Web Vitals (LCP, INP, CLS). Tối ưu sớm khi chưa đo thường chỉ làm code rối thêm.', '<strong>Measure first, optimize later.</strong> Use the React DevTools Profiler ("Why did this render?"), Lighthouse and Web Vitals (LCP, INP, CLS). Premature optimization mostly adds clutter.')),
+    proj(L, 10,
+      T('Cho TaskFlow chịu tải 5.000 task: đo, tối ưu, tách bundle.', 'Make TaskFlow handle 5,000 tasks: measure, optimize, split the bundle.'),
+      [
+        T('Sao lưu <code>db.json</code> (<code>cp db.json db.small.json</code>) rồi chạy script sinh 5.000 task.', 'Back up <code>db.json</code> (<code>cp db.json db.small.json</code>) then run the script that generates 5,000 tasks.'),
+        T('Ghi lại số "trước" bằng Profiler (thời gian render) và Lighthouse / <code>npm run build</code> (kích thước JS).', 'Record the "before" numbers with the Profiler (render time) and Lighthouse / <code>npm run build</code> (JS size).'),
+        T('Virtualize danh sách bằng <code>@tanstack/react-virtual</code>; đặt ô tìm kiếm ở component riêng và debounce bằng <code>useDebounce</code> (bước 7).', 'Virtualize the list with <code>@tanstack/react-virtual</code>; keep the search box in its own component and debounce it with <code>useDebounce</code> (step 7).'),
+        T('Lazy load trang chi tiết bằng <code>React.lazy</code> + <code>Suspense</code>, build lại và so sánh chunk.', 'Lazy-load the detail page with <code>React.lazy</code> + <code>Suspense</code>, rebuild and compare chunks.')
+      ],
+      pre(String.raw`
+// scripts/seed.mjs  ->  node scripts/seed.mjs
+import { writeFileSync } from 'node:fs';
+
+const priorities = ['low', 'medium', 'high'];
+const tasks = Array.from({ length: 5000 }, (_, i) => ({
+  id: i + 1,
+  title: 'Task number ' + (i + 1),
+  done: i % 3 === 0,
+  priority: priorities[i % 3],
+}));
+writeFileSync('db.json', JSON.stringify({ tasks }, null, 2));
+
+// src/components/VirtualTaskList.tsx  (TaskCard renders a div with role="listitem" here)
+const parentRef = useRef<HTMLDivElement>(null);
+const virtualizer = useVirtualizer({
+  count: tasks.length,
+  getScrollElement: () => parentRef.current,
+  estimateSize: () => 56,
+  overscan: 8,
+});
+
+return (
+  <div ref={parentRef} role="list" style={{ height: 600, overflow: 'auto' }}>
+    <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+      {virtualizer.getVirtualItems().map(v => (
+        <div key={tasks[v.index].id}
+             style={{ position: 'absolute', top: 0, width: '100%', transform: 'translateY(' + v.start + 'px)' }}>
+          <TaskCard task={tasks[v.index]} onToggle={toggle} onDelete={remove} />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+`),
+      [
+        T('Tab Elements chỉ chứa khoảng vài chục row dù có 5.000 task.', 'The Elements tab holds only a few dozen rows despite 5,000 tasks.'),
+        T('Gõ tìm kiếm vẫn mượt; bạn ghi được số trước/sau của thời gian render.', 'Typing in the search box stays smooth; you have before/after render numbers.'),
+        T('Output của <code>npm run build</code> có chunk riêng cho trang chi tiết.', 'The <code>npm run build</code> output has a separate chunk for the detail page.')
+      ])
+  ].join(''); }
+},
+{
+  id: "advanced-patterns",
+  stage: { vi: "GIAI ĐOẠN 4 · NÂNG CAO", en: "STAGE 4 · ADVANCED" },
+  label: { vi: "Pattern nâng cao", en: "Advanced Patterns" },
+  eyebrow: "11 · Advanced",
+  qa: {
+    vi: [
+      ["Error Boundary là gì? Vì sao vẫn là class component?", "Component bắt lỗi trong render/lifecycle của cây con và hiển thị fallback. Cần getDerivedStateFromError/componentDidCatch mà hook chưa có; thực tế dùng thư viện react-error-boundary. Không bắt lỗi trong event handler hay async code."],
+      ["Portal dùng khi nào?", "Render con vào DOM node khác (document.body) qua createPortal, hữu ích cho modal, tooltip, dropdown tránh bị cắt bởi overflow/z-index; sự kiện vẫn nổi bọt theo cây React."],
+      ["Compound components là gì?", "Nhóm component chia sẻ state ngầm qua Context (ví dụ Tabs, Tabs.List, Tabs.Panel) cho API linh hoạt, khai báo như thẻ HTML select/option."],
+      ["Render props, HOC và custom hook so sánh thế nào?", "Cả ba tái sử dụng logic. Custom hook gọn, dễ ghép và là lựa chọn mặc định hiện nay; HOC bọc component (withAuth) dễ gây wrapper hell; render props truyền hàm render, nay ít dùng."]
+    ],
+    en: [
+      ["What is an Error Boundary? Why is it still a class component?", "A component that catches errors in the render/lifecycle of its subtree and shows a fallback. It needs getDerivedStateFromError/componentDidCatch, which have no hook equivalent; in practice use react-error-boundary. It does not catch errors in event handlers or async code."],
+      ["When do you use a Portal?", "To render children into another DOM node (document.body) via createPortal, useful for modals, tooltips and dropdowns that must escape overflow/z-index; events still bubble through the React tree."],
+      ["What are compound components?", "A group of components sharing implicit state through Context (e.g. Tabs, Tabs.List, Tabs.Panel), giving a flexible declarative API like select/option."],
+      ["Render props vs HOC vs custom hook?", "All reuse logic. Custom hooks are concise, composable and the default today; HOCs wrap components (withAuth) and can cause wrapper hell; render props pass a render function and are now rare."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Pattern nâng cao', 'Advanced Patterns')),
+    cards([
+      ['Compound components', T('Nhiều component phối hợp qua Context ngầm: <code>Tabs</code>, <code>Accordion</code>.', 'Cooperating components via implicit Context: <code>Tabs</code>, <code>Accordion</code>.')],
+      ['Render props', T('Prop là hàm trả JSX để tuỳ biến cách hiển thị.', 'A function prop returning JSX to customize rendering.')],
+      ['HOC', T('Hàm nhận component, trả component mới (<code>withAuth</code>).', 'Function taking a component and returning a new one (<code>withAuth</code>).')],
+      ['Portal / Error Boundary', T('Thoát khỏi cây DOM; bắt lỗi UI.', 'Escape the DOM tree; catch UI errors.')]
+    ]),
+    h3('Compound components'),
+    pre(String.raw`
+const TabsCtx = createContext(null);
+
+function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue);
+  return <TabsCtx.Provider value={{ active, setActive }}>{children}</TabsCtx.Provider>;
+}
+Tabs.Tab = function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsCtx);
+  return <button aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>;
+};
+Tabs.Panel = function Panel({ value, children }) {
+  return useContext(TabsCtx).active === value ? <div>{children}</div> : null;
+};
+
+<Tabs defaultValue="a">
+  <Tabs.Tab value="a">A</Tabs.Tab> <Tabs.Tab value="b">B</Tabs.Tab>
+  <Tabs.Panel value="a">Content A</Tabs.Panel> <Tabs.Panel value="b">Content B</Tabs.Panel>
+</Tabs>
+`),
+    h3('Portal'),
+    pre(String.raw`
+import { createPortal } from 'react-dom';
+
+function Modal({ open, onClose, children }) {
+  if (!open) return null;
+  return createPortal(
+    <div className="backdrop" onClick={onClose}>
+      <div className="dialog" onClick={e => e.stopPropagation()}>{children}</div>
+    </div>,
+    document.body
+  );
+}
+`),
+    h3('Error Boundary'),
+    pre(String.raw`
+class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error, info) { logToService(error, info.componentStack); }
+  render() { return this.state.hasError ? this.props.fallback : this.props.children; }
+}
+
+<ErrorBoundary fallback={<p>Something went wrong</p>}><Dashboard /></ErrorBoundary>
+`),
+    h3(T('Ref nâng cao', 'Advanced refs')),
+    pre(String.raw`
+// React 19: ref is a normal prop for function components (forwardRef no longer required)
+function FancyInput({ ref, ...props }) {
+  return <input ref={ref} {...props} />;
+}
+
+function Parent() {
+  const inputRef = useRef(null);
+  return <><FancyInput ref={inputRef} /><button onClick={() => inputRef.current.focus()}>Focus</button></>;
+}
+`),
+    note(T('Lưu ý:', 'Note:'), T('Với dự án mới, ưu tiên <strong>custom hook + composition</strong>. Chỉ dùng HOC/render props khi cần (thư viện cũ). Error boundary nên đặt ở nhiều mức: toàn app, theo route, quanh widget rủi ro.', 'For new code prefer <strong>custom hooks + composition</strong>. Use HOCs/render props only when needed (legacy libs). Place error boundaries at several levels: app, route, risky widgets.')),
+    proj(L, 11,
+      T('Nâng cấp trải nghiệm bằng các pattern: Portal, compound components, Error Boundary.', 'Upgrade the experience with patterns: Portal, compound components, Error Boundary.'),
+      [
+        T('Bấm vào tiêu đề task trên trang chi tiết để mở <code>Modal</code> (Portal) chứa form sửa; đóng bằng Esc hoặc click nền.', 'Click Edit on the detail page to open a <code>Modal</code> (Portal) with an edit form; close it with Esc or a backdrop click.'),
+        T('Trang <code>/tasks/:id</code> dùng <code>Tabs</code> dạng compound với 2 tab: Details và Activity.', 'Make <code>/tasks/:id</code> use compound <code>Tabs</code> with two tabs: Details and Activity.'),
+        T('Bọc <code>&lt;Routes&gt;</code> bằng <code>ErrorBoundary</code> có fallback; cố ý ném lỗi trong một component để kiểm tra.', 'Wrap <code>&lt;Routes&gt;</code> in an <code>ErrorBoundary</code> with a fallback; deliberately throw in a component to test it.')
+      ],
+      pre(String.raw`
+// App.tsx
+<ErrorBoundary fallback={<p>Something went wrong. Reload the page.</p>}>
+  <Routes>{/* ...routes from step 8 */}</Routes>
+</ErrorBoundary>
+
+// TaskDetail.tsx
+const [editing, setEditing] = useState(false);
+
+return (
+  <>
+    <Tabs defaultValue="details">
+      <Tabs.Tab value="details">Details</Tabs.Tab>
+      <Tabs.Tab value="activity">Activity</Tabs.Tab>
+      <Tabs.Panel value="details">
+        <p>{task.description}</p>
+        <button onClick={() => setEditing(true)}>Edit</button>
+      </Tabs.Panel>
+      <Tabs.Panel value="activity"><ActivityLog taskId={task.id} /></Tabs.Panel>
+    </Tabs>
+
+    <Modal open={editing} onClose={() => setEditing(false)}>
+      <EditTaskForm task={task} onDone={() => setEditing(false)} />
+    </Modal>
+  </>
+);
+
+// inside Modal: close on Escape
+useEffect(() => {
+  if (!open) return;
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+  window.addEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey);
+}, [open, onClose]);
+`),
+      [
+        T('Elements: modal nằm dưới <code>body</code>, ngoài <code>#root</code>.', 'Elements: the modal sits under <code>body</code>, outside <code>#root</code>.'),
+        T('Lỗi cố ý chỉ hiện fallback, không làm trắng cả app.', 'A deliberate error shows only the fallback instead of a blank app.')
+      ])
+  ].join(''); }
+},
+{
+  id: "react19-concurrent",
+  stage: { vi: "GIAI ĐOẠN 4 · NÂNG CAO", en: "STAGE 4 · ADVANCED" },
+  label: { vi: "Concurrent & React 19", en: "Concurrent & React 19" },
+  eyebrow: "12 · Advanced",
+  qa: {
+    vi: [
+      ["Concurrent rendering là gì?", "React có thể chia việc render thành các phần nhỏ, tạm dừng và ưu tiên cập nhật khẩn cấp (gõ phím) hơn cập nhật không khẩn (lọc danh sách lớn), giữ UI mượt. useTransition/useDeferredValue đánh dấu cập nhật ưu tiên thấp."],
+      ["useTransition khác useDeferredValue thế nào?", "useTransition bọc lời gọi setState bạn kiểm soát và cho cờ isPending. useDeferredValue trì hoãn một GIÁ TRỊ bạn nhận từ nơi khác (prop), giống debounce có ưu tiên thấp."],
+      ["Server Components khác SSR thế nào?", "SSR render HTML ban đầu rồi hydrate toàn bộ JS ở client. Server Components chạy chỉ ở server, không gửi JS của chúng xuống client, có thể truy cập DB trực tiếp; Client Components (use client) vẫn hydrate."],
+      ["React 19 mang lại gì mới?", "Actions (form action, useActionState, useFormStatus, useOptimistic), hook use() đọc Promise/Context, ref là prop, Context dùng trực tiếp như Provider, metadata trong component, cải thiện hydration và Server Components ổn định."]
+    ],
+    en: [
+      ["What is concurrent rendering?", "React can split rendering into small chunks, pause, and prioritize urgent updates (typing) over non-urgent ones (filtering a large list), keeping the UI smooth. useTransition/useDeferredValue mark low-priority updates."],
+      ["useTransition vs useDeferredValue?", "useTransition wraps a setState call you control and exposes isPending. useDeferredValue defers a VALUE you receive from elsewhere (a prop), like a low-priority debounce."],
+      ["Server Components vs SSR?", "SSR renders initial HTML then hydrates all JS on the client. Server Components run only on the server, ship no JS to the client and can access the DB directly; Client Components ('use client') still hydrate."],
+      ["What is new in React 19?", "Actions (form action, useActionState, useFormStatus, useOptimistic), the use() hook for Promises/Context, ref as a prop, Context usable as a Provider, metadata in components, better hydration and stable Server Components."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Concurrent Rendering & React 19', 'Concurrent Rendering & React 19')),
+    h3(T('Cập nhật không khẩn cấp', 'Non-urgent updates')),
+    pre(String.raw`
+function Search({ items }) {
+  const [query, setQuery] = useState('');
+  const [isPending, startTransition] = useTransition();
+  const [results, setResults] = useState(items);
+
+  function onChange(e) {
+    setQuery(e.target.value);                              // urgent: keep typing smooth
+    startTransition(() => setResults(filterHuge(items, e.target.value)));   // non-urgent
+  }
+
+  return (<>
+    <input value={query} onChange={onChange} />
+    {isPending && <span>Updating...</span>}
+    <ResultList data={results} />
+  </>);
+}
+
+// Alternative for a value received as prop:
+const deferredQuery = useDeferredValue(query);
+`),
+    h3('Suspense'),
+    pre(String.raw`
+<Suspense fallback={<Skeleton />}>
+  <Comments postId={id} />      {/* suspends while data / code is loading */}
+</Suspense>
+`),
+    h3(T('Tính năng React 19', 'React 19 features')),
+    table([T('Tính năng', 'Feature'), T('Mô tả', 'What it does')], [
+      ['Actions', T('Hàm async dùng làm <code>&lt;form action={fn}&gt;</code>; React lo pending, lỗi, reset form', 'Async functions as <code>&lt;form action={fn}&gt;</code>; React handles pending, errors, form reset')],
+      ['<code>useActionState</code>', T('State + action + cờ pending cho form', 'State + action + pending flag for forms')],
+      ['<code>useFormStatus</code>', T('Đọc trạng thái submit của form cha từ nút con', 'Read parent form submit status from a child button')],
+      ['<code>useOptimistic</code>', T('Hiển thị kết quả lạc quan ngay, tự hoàn tác nếu lỗi', 'Show optimistic result instantly, auto-revert on failure')],
+      ['<code>use(promise | context)</code>', T('Đọc Promise (kết hợp Suspense) hoặc Context, có thể gọi trong điều kiện', 'Read a Promise (with Suspense) or Context, callable conditionally')],
+      ['ref as prop', T('Không cần <code>forwardRef</code>', 'No <code>forwardRef</code> needed')],
+      ['<code>&lt;title&gt;</code>, <code>&lt;meta&gt;</code>', T('Khai báo metadata ngay trong component', 'Declare metadata right inside components')],
+      ['React Compiler', T('Tự động memoize khi build (công cụ riêng, bật qua plugin)', 'Auto-memoization at build time (separate tool, enabled via plugin)')]
+    ]),
+    pre(String.raw`
+function AddTodo() {
+  const [error, submit, isPending] = useActionState(async (prev, formData) => {
+    const res = await fetch('/api/todos', { method: 'POST', body: formData });
+    return res.ok ? null : 'Could not save';
+  }, null);
+
+  return (
+    <form action={submit}>
+      <input name="title" required />
+      <button disabled={isPending}>{isPending ? 'Saving...' : 'Add'}</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}
+
+function Likes({ likes, sendLike }) {
+  const [optimisticLikes, addOptimistic] = useOptimistic(likes, (n, d) => n + d);
+  async function onClick() { addOptimistic(1); await sendLike(); }
+  return <button onClick={onClick}>♥ {optimisticLikes}</button>;
+}
+`),
+    h3('Server Components'),
+    diagram(`<span class="hl">Server Component</span>  chạy trên server / runs on server
+  ├─ truy cập DB, secret / DB access, secrets
+  ├─ 0 KB JS gửi tới client / ships no JS
+  └─ <span class="hl2">'use client'</span> ─▶ Client Component (state, effect, event)`),
+    note(T('Lưu ý:', 'Note:'), T('Server Components cần framework hỗ trợ (ví dụ Next.js App Router). React 19.2 bổ sung thêm <code>&lt;Activity&gt;</code> (ẩn/hiện giữ state) và <code>useEffectEvent</code>. Kiểm tra tài liệu react.dev cho phiên bản bạn dùng.', 'Server Components require a supporting framework (e.g. Next.js App Router). React 19.2 adds <code>&lt;Activity&gt;</code> (hide/show while keeping state) and <code>useEffectEvent</code>. Check react.dev for the version you use.')),
+    proj(L, 12,
+      T('Dùng tính năng React 19 và concurrent cho form và tìm kiếm.', 'Use React 19 and concurrent features for the form and the search.'),
+      [
+        T('Viết lại <code>TaskForm</code> bằng <code>&lt;form action&gt;</code> + <code>useActionState</code> (validate, trả lỗi, <code>isPending</code>).', 'Rewrite <code>TaskForm</code> with <code>&lt;form action&gt;</code> + <code>useActionState</code> (validate, return an error, <code>isPending</code>).'),
+        T('Dùng <code>useOptimistic</code> để task mới hiện ngay trước khi server trả lời; làm chậm API bằng <code>json-server --delay 1000</code> để thấy hiệu ứng.', 'Use <code>useOptimistic</code> so the new task appears before the server answers; slow the API with <code>json-server --delay 1000</code> to see the effect.'),
+        T('Ô tìm kiếm trên 5.000 task dùng <code>useTransition</code> để ô nhập luôn phản hồi tức thì.', 'Make the search box over 5,000 tasks use <code>useTransition</code> so typing stays instant.')
+      ],
+      pre(String.raw`
+function NewTask({ tasks }: { tasks: Task[] }) {
+  const create = useCreateTask();                       // TanStack mutation from step 8
+  const [optimistic, addOptimistic] = useOptimistic(tasks, (cur, t: Task) => [...cur, t]);
+
+  const [error, submit, isPending] = useActionState(
+    async (_prev: string | null, formData: FormData) => {
+      const title = String(formData.get('title') ?? '').trim();
+      if (title.length < 3) return 'Title needs at least 3 characters';
+      const priority = formData.get('priority') as Priority;
+      addOptimistic({ id: -1, title, priority, done: false });     // visible instantly
+      await create.mutateAsync({ title, priority, done: false });
+      return null;
+    },
+    null
+  );
+
+  return (
+    <>
+      <form action={submit}>
+        <input name="title" />
+        <select name="priority"><option>low</option><option>medium</option><option>high</option></select>
+        <button disabled={isPending}>{isPending ? 'Saving...' : 'Add'}</button>
+        {error && <p role="alert">{error}</p>}
+      </form>
+      <TaskList tasks={optimistic} />
+    </>
+  );
+}
+
+// search: urgent input value, non-urgent filter update
+const [isPending, startTransition] = useTransition();
+const [text, setText] = useState('');
+const setSearch = useUIStore(s => s.setSearch);
+
+<input value={text} onChange={e => {
+  setText(e.target.value);
+  startTransition(() => setSearch(e.target.value));
+}} />
+`),
+      [
+        T('Task mới hiện ngay dù API chậm 1 giây, rồi được thay bằng dữ liệu thật.', 'The new task appears immediately even with a 1 second API delay, then is replaced by real data.'),
+        T('Nhập dưới 3 ký tự hiện lỗi từ action; gõ nhanh trên 5.000 task vẫn mượt.', 'Typing fewer than 3 characters shows the action error; fast typing over 5,000 tasks stays smooth.')
+      ])
+  ].join(''); }
+},
+{
+  id: "testing-ts",
+  stage: { vi: "GIAI ĐOẠN 4 · NÂNG CAO", en: "STAGE 4 · ADVANCED" },
+  label: { vi: "TypeScript & Testing", en: "TypeScript & Testing" },
+  eyebrow: "13 · Advanced",
+  qa: {
+    vi: [
+      ["Triết lý của React Testing Library?", "Test theo cách người dùng dùng ứng dụng: truy vấn theo role, label, text thay vì chi tiết cài đặt (state, class). Test bền hơn khi refactor."],
+      ["getBy, queryBy, findBy khác nhau thế nào?", "getBy: có ngay, ném lỗi nếu không thấy. queryBy: trả null nếu không thấy (dùng để assert vắng mặt). findBy: bất đồng bộ, đợi phần tử xuất hiện."],
+      ["Mock API trong test bằng cách nào?", "Dùng MSW (Mock Service Worker) chặn request ở tầng mạng nên code thật vẫn chạy; hoặc vi.fn()/jest.fn() mock module. MSW ưu tiên vì sát thực tế."],
+      ["Gõ kiểu cho props, event và hook trong TypeScript?", "Props dùng type/interface; event dùng React.ChangeEvent<HTMLInputElement>; useState<User | null>(null); children là React.ReactNode; có thể dùng generic component <T,>."]
+    ],
+    en: [
+      ["What is the philosophy of React Testing Library?", "Test the way users use the app: query by role, label, text instead of implementation details (state, classes). Tests survive refactors."],
+      ["getBy vs queryBy vs findBy?", "getBy: synchronous, throws if missing. queryBy: returns null if missing (use to assert absence). findBy: async, waits for the element to appear."],
+      ["How do you mock APIs in tests?", "Use MSW (Mock Service Worker) to intercept requests at the network level so real code still runs; or mock modules with vi.fn()/jest.fn(). MSW is preferred as it is closer to reality."],
+      ["How do you type props, events and hooks in TypeScript?", "Props with type/interface; events like React.ChangeEvent<HTMLInputElement>; useState<User | null>(null); children as React.ReactNode; generic components like <T,>."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('TypeScript & Testing', 'TypeScript & Testing')),
+    h3(T('TypeScript với React', 'TypeScript with React')),
+    pre(String.raw`
+type User = { id: number; name: string; role: 'admin' | 'member' };
+
+type ListProps<T> = {
+  items: T[];
+  render: (item: T) => React.ReactNode;
+};
+
+function List<T extends { id: number }>({ items, render }: ListProps<T>) {
+  return <ul>{items.map(i => <li key={i.id}>{render(i)}</li>)}</ul>;
+}
+
+function NameInput() {
+  const [name, setName] = useState<string>('');
+  const [user, setUser] = useState<User | null>(null);
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value);
+  return <input value={name} onChange={onChange} />;
+}
+`),
+    table([T('Cần gõ kiểu', 'Typing'), T('Cách', 'How')], [
+      ['children', '<code>React.ReactNode</code>'],
+      [T('Sự kiện click', 'Click event'), '<code>React.MouseEvent&lt;HTMLButtonElement&gt;</code>'],
+      [T('Ref DOM', 'DOM ref'), '<code>useRef&lt;HTMLInputElement&gt;(null)</code>'],
+      [T('Props của thẻ gốc', 'Native element props'), '<code>React.ComponentProps&lt;"button"&gt;</code>'],
+      ['Reducer', T('Union type cho action (<code>{type:"add"} | ...</code>)', 'Union type for actions (<code>{type:"add"} | ...</code>)')]
+    ]),
+    h3(T('Testing: Vitest + React Testing Library', 'Testing: Vitest + React Testing Library')),
+    pre(String.raw`
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi } from 'vitest';
+import Counter from './Counter';
+
+describe('Counter', () => {
+  it('increments when clicked', async () => {
+    const user = userEvent.setup();
+    render(<Counter />);
+
+    await user.click(screen.getByRole('button', { name: /increment/i }));
+
+    expect(screen.getByText('Count: 1')).toBeInTheDocument();
+  });
+
+  it('calls onSave with the typed text', async () => {
+    const onSave = vi.fn();
+    const user = userEvent.setup();
+    render(<NoteForm onSave={onSave} />);
+
+    await user.type(screen.getByLabelText(/note/i), 'hello');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    expect(onSave).toHaveBeenCalledWith('hello');
+  });
+});
+`),
+    pre(String.raw`
+// MSW: intercept network calls in tests
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+const server = setupServer(
+  http.get('/api/todos', () => HttpResponse.json([{ id: 1, title: 'Learn React' }]))
+);
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+it('shows todos from the API', async () => {
+  render(<Todos />);
+  expect(await screen.findByText('Learn React')).toBeInTheDocument();
+});
+`),
+    cards([
+      [T('Unit / Component', 'Unit / Component'), 'Vitest or Jest + RTL'],
+      [T('Tích hợp API', 'API integration'), 'MSW'],
+      ['End-to-end', 'Playwright, Cypress'],
+      [T('Hook', 'Hooks'), '<code>renderHook</code> (RTL)']
+    ]),
+    note(T('Ưu tiên truy vấn:', 'Query priority:'), T('<code>getByRole</code> &gt; <code>getByLabelText</code> &gt; <code>getByText</code> &gt; <code>getByTestId</code> (cuối cùng). Cách này vừa test vừa kiểm tra khả năng truy cập (a11y).', '<code>getByRole</code> &gt; <code>getByLabelText</code> &gt; <code>getByText</code> &gt; <code>getByTestId</code> (last resort). This tests and checks accessibility at the same time.')),
+    proj(L, 13,
+      T('Siết chất lượng: TypeScript strict và test cho các luồng chính.', 'Raise quality: strict TypeScript and tests for the main flows.'),
+      [
+        T('Bật <code>"strict": true</code>, chạy <code>npx tsc --noEmit</code> và sửa hết lỗi kiểu (tránh <code>any</code>).', 'Turn on <code>"strict": true</code>, run <code>npx tsc --noEmit</code> and fix every type error (avoid <code>any</code>).'),
+        T('Cấu hình Vitest (jsdom + file setup, MSW server lifecycle) và helper <code>renderWithProviders</code> (QueryClient + MemoryRouter).', 'Configure Vitest (jsdom + a setup file, MSW server lifecycle) and a <code>renderWithProviders</code> helper (QueryClient + MemoryRouter).'),
+        T('Viết ít nhất 4 test: validate <code>TaskForm</code>, toggle task, filter, và Board lấy dữ liệu từ API giả bằng MSW (có handler cho POST).', 'Write at least 4 tests: <code>TaskForm</code> validation, toggling a task, filtering, and the Board loading from a mocked API with MSW (include a POST handler).')
+      ],
+      pre(String.raw`
+/// <reference types="vitest/config" />
+// vite.config.ts
+export default defineConfig({
+  plugins: [react()],
+  test: { environment: 'jsdom', setupFiles: './src/test/setup.ts', globals: true },
+});
+
+// src/test/setup.ts: import '@testing-library/jest-dom/vitest' + MSW listen / reset / close
+
+// src/test/utils.tsx
+export function renderWithProviders(ui: React.ReactElement, route = '/') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+// src/pages/Board.test.tsx
+it('adds a task from the form', async () => {
+  const user = userEvent.setup();
+  renderWithProviders(<Board />);
+
+  expect(await screen.findByText('Learn JSX')).toBeInTheDocument();      // loaded via MSW
+  await user.type(screen.getByPlaceholderText(/new task/i), 'Write tests');
+  await user.click(screen.getByRole('button', { name: /add/i }));
+
+  expect(await screen.findByText('Write tests')).toBeInTheDocument();
+});
+`),
+      [
+        T('<code>npx tsc --noEmit</code> không còn lỗi; <code>npx vitest run</code> xanh.', '<code>npx tsc --noEmit</code> is clean and <code>npx vitest run</code> is green.'),
+        T('Test truy vấn bằng role / label, không phụ thuộc class CSS.', 'Tests query by role / label, not by CSS classes.')
+      ])
+  ].join(''); }
+},
+{
+  id: "taskflow-ship",
+  stage: { vi: "DỰ ÁN · HOÀN THIỆN", en: "PROJECT · SHIP IT" },
+  label: { vi: "Hoàn thiện & Deploy TaskFlow", en: "Ship & Deploy TaskFlow" },
+  eyebrow: "14 · Project",
+  qa: {
+    vi: [
+      ["Hãy mô tả kiến trúc một dự án React bạn đã làm.", "Ví dụ TaskFlow: Vite + TypeScript SPA, React Router cho điều hướng, TanStack Query quản lý server state (cache, invalidate), Zustand cho UI state toàn cục, useState cục bộ cho form/modal, Vitest + RTL + MSW cho test, deploy tĩnh trên Vercel/Netlify."],
+      ["Bạn phân loại state trong ứng dụng thế nào?", "Local (useState trong component), UI toàn cục (Zustand/Context), server state (TanStack Query), URL state (router/search params) và form state. Mỗi loại có công cụ riêng thay vì nhét tất cả vào một store."],
+      ["Deploy một SPA React lên production cần lưu ý gì?", "Cấu hình rewrite mọi đường dẫn về index.html, biến môi trường VITE_ được nhúng lúc build và lộ ra phía client (không để secret), cache dài cho file có hash, code splitting, CORS với API, theo dõi lỗi (Sentry)."],
+      ["Bạn đảm bảo chất lượng code React ra sao?", "TypeScript strict, ESLint với rule hooks, test hành vi người dùng bằng RTL, mock mạng bằng MSW, CI chạy tsc, lint, test và build trên mỗi pull request."]
+    ],
+    en: [
+      ["Describe the architecture of a React project you built.", "For example TaskFlow: a Vite + TypeScript SPA, React Router for navigation, TanStack Query for server state (cache, invalidation), Zustand for global UI state, local useState for forms/modals, Vitest + RTL + MSW for tests, deployed statically on Vercel/Netlify."],
+      ["How do you categorize state in an app?", "Local (useState in a component), global UI (Zustand/Context), server state (TanStack Query), URL state (router/search params) and form state. Each has its own tool instead of putting everything in one store."],
+      ["What matters when deploying a React SPA to production?", "Rewrite all paths to index.html, remember VITE_ env vars are inlined at build time and visible to the client (no secrets), long caching for hashed assets, code splitting, CORS with the API, and error monitoring (Sentry)."],
+      ["How do you keep React code quality high?", "Strict TypeScript, ESLint with the hooks rules, user-behaviour tests with RTL, network mocking with MSW, and CI running tsc, lint, tests and build on every pull request."]
+    ]
+  },
+  render: (L) => { const T = pick(L); return [
+    h2(T('Hoàn thiện & Deploy TaskFlow', 'Ship & Deploy TaskFlow')),
+    p(T('Bạn đã có một ứng dụng đủ tính năng. Bước cuối là biến nó thành sản phẩm có thể chia sẻ: kiểm tra chất lượng, build production và đưa lên mạng.', 'You now have a feature-complete app. The last step turns it into something shareable: quality gates, a production build and a deployment.')),
+    h3(T('Cổng chất lượng trước khi ship', 'Quality gate before shipping')),
+    table([T('Kiểm tra', 'Check'), T('Lệnh', 'Command'), T('Mong đợi', 'Expect')], [
+      ['TypeScript', '<code>npx tsc --noEmit</code>', T('Không lỗi', 'No errors')],
+      ['Lint', '<code>npm run lint</code>', T('Không cảnh báo hooks', 'No hooks warnings')],
+      ['Tests', '<code>npx vitest run</code>', T('Tất cả xanh', 'All green')],
+      ['Build', '<code>npm run build &amp;&amp; npm run preview</code>', T('Chạy đúng ở bản production', 'Works in the production build')],
+      ['Lighthouse', 'DevTools &gt; Lighthouse', T('Performance, Accessibility &gt; 90', 'Performance, Accessibility &gt; 90')]
+    ]),
+    h3(T('Biến môi trường & SPA fallback', 'Env vars & SPA fallback')),
+    pre(String.raw`
+# .env.production  (VITE_ values are public in the browser bundle)
+VITE_API_URL=https://api.example.com
+`),
+    pre(String.raw`
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
+`),
+    note(T('Lưu ý:', 'Note:'), T('<code>json-server</code> chỉ dùng để học. Khi deploy hãy thay bằng một REST API thật (Spring Boot, Node, Supabase...). Nhờ lớp <code>api.ts</code> ở bước 8, bạn chỉ cần đổi <code>VITE_API_URL</code> và chỉnh vài chỗ ánh xạ dữ liệu.', '<code>json-server</code> is for learning only. When you deploy, replace it with a real REST API (Spring Boot, Node, Supabase...). Thanks to the <code>api.ts</code> layer from step 8, you mostly change <code>VITE_API_URL</code> and adjust a few data mappings.')),
+    h3(T('Hướng mở rộng', 'Where to go next')),
+    cards([
+      ['Auth', T('Đăng nhập JWT, <code>AuthContext</code>, protected routes', 'JWT login, <code>AuthContext</code>, protected routes')],
+      ['Drag & drop', T('Kanban cột To do / Doing / Done với dnd-kit', 'Kanban columns To do / Doing / Done with dnd-kit')],
+      ['E2E', T('Playwright: thêm task, đổi theme, reload', 'Playwright: add a task, switch theme, reload')],
+      ['Next.js', T('Chuyển Board sang Server Components', 'Move the Board to Server Components')]
+    ]),
+    proj(L, 14,
+      T('Đưa TaskFlow lên mạng và viết tài liệu để dùng trong portfolio / phỏng vấn.', 'Put TaskFlow online and document it for your portfolio / interviews.'),
+      [
+        T('Chạy đủ cổng chất lượng ở bảng trên và sửa mọi lỗi còn lại.', 'Run every gate in the table above and fix what is left.'),
+        T('Deploy lên Vercel hoặc Netlify (thêm file rewrite SPA và biến <code>VITE_API_URL</code>).', 'Deploy to Vercel or Netlify (add the SPA rewrite file and the <code>VITE_API_URL</code> variable).'),
+        T('Viết <code>README.md</code>: ảnh chụp màn hình, sơ đồ kiến trúc (server / UI / local state), lý do mỗi lựa chọn công nghệ.', 'Write a <code>README.md</code>: screenshots, an architecture diagram (server / UI / local state) and the reason behind each technology choice.'),
+        T('Tập trả lời 3 câu: kiến trúc là gì, vì sao tách server state, bạn đã tối ưu hiệu năng thế nào (kèm số trước/sau từ bước 10).', 'Rehearse three answers: what is the architecture, why separate server state, and how you optimized performance (with the before/after numbers from step 10).')
+      ],
+      '',
+      [
+        T('Có đường link public mở trực tiếp được cả <code>/tasks/2</code> (SPA fallback hoạt động).', 'A public link works, including opening <code>/tasks/2</code> directly (SPA fallback works).'),
+        T('README có sơ đồ kiến trúc và số liệu hiệu năng của bạn.', 'The README has your architecture diagram and performance numbers.')
+      ])
+  ].join(''); }
+},
+{
+  id: "interview-questions",
+  stage: { vi: "ÔN TẬP", en: "REVIEW" },
+  label: { vi: "Câu hỏi phỏng vấn", en: "Interview Questions" },
+  eyebrow: "15 · Review",
+  render: (L) => {
+    const T = pick(L);
+    const groups = topics.filter(t => t.qa).map(t =>
+      h3(t.label[L]) +
+      '<div class="qa-list">' +
+      t.qa[L].map(([q, a]) => '<div class="qa"><button class="qa-q">Q: ' + q + '</button><div class="qa-a"><p>' + a + '</p></div></div>').join('') +
+      '</div>'
+    ).join('');
+    return h2(T('Câu hỏi phỏng vấn thường gặp', 'Common Interview Questions')) +
+      p(T('Tổng hợp câu hỏi từ mọi chủ đề, nhóm theo từng phần để ôn nhanh. Bấm vào câu hỏi để xem đáp án.', 'All interview questions from every topic, grouped by section for quick review. Click a question to reveal the answer.')) +
+      groups;
+  }
+}
+];
+
+/* ---------- groups, lead lines ---------- */
+const GROUPS = [
+  { key: 'start', color: '#4db8ff', track: false,
+    title: { vi: 'Bắt đầu', en: 'Start' }, desc: { vi: 'Dự án xuyên suốt TaskFlow', en: 'The TaskFlow course project' },
+    ids: ['taskflow-overview'] },
+  { key: 'basic', color: '#5aa9ff', track: true,
+    title: { vi: 'Cơ bản', en: 'Basics' }, desc: { vi: 'Nền tảng để đọc hiểu mọi đoạn code React', en: 'Foundations to read any piece of React code' },
+    ids: ['intro-jsx', 'components-props', 'state-events', 'lists-forms'] },
+  { key: 'mid', color: '#4fd1b0', track: true,
+    title: { vi: 'Trung cấp', en: 'Intermediate' }, desc: { vi: 'Hooks, routing và quản lý state', en: 'Hooks, routing and state management' },
+    ids: ['useeffect', 'perf-hooks', 'custom-hooks-context', 'routing-data', 'state-management'] },
+  { key: 'adv', color: '#ff9f5a', track: true,
+    title: { vi: 'Nâng cao', en: 'Advanced' }, desc: { vi: 'Hiệu năng, pattern và React hiện đại', en: 'Performance, patterns and modern React' },
+    ids: ['rendering-perf', 'advanced-patterns', 'react19-concurrent', 'testing-ts'] },
+  { key: 'ship', color: '#c3a6ff', track: true,
+    title: { vi: 'Hoàn thiện', en: 'Ship it' }, desc: { vi: 'Đưa TaskFlow lên mạng', en: 'Put TaskFlow online' },
+    ids: ['taskflow-ship'] },
+  { key: 'review', color: '#f2c94c', track: false,
+    title: { vi: 'Ôn tập', en: 'Review' }, desc: { vi: 'Câu hỏi phỏng vấn của mọi bài', en: 'Interview questions from every lesson' },
+    ids: ['interview-questions'] }
+];
+
+const LEAD = {
+  'taskflow-overview': { vi: 'Một ứng dụng quản lý công việc, được nâng cấp dần qua từng bài học.', en: 'One task manager, upgraded a little more with every lesson.' },
+  'intro-jsx': { vi: 'Dựng dự án bằng Vite và hiểu JSX: cú pháp mô tả giao diện ngay trong JavaScript.', en: 'Scaffold with Vite and understand JSX, the syntax for describing UI inside JavaScript.' },
+  'components-props': { vi: 'Chia giao diện thành component và truyền dữ liệu một chiều xuống bằng props.', en: 'Split the UI into components and pass data one way, downwards, with props.' },
+  'state-events': { vi: 'Cho component một bộ nhớ bằng state và phản hồi thao tác của người dùng.', en: 'Give components a memory with state and respond to what the user does.' },
+  'lists-forms': { vi: 'Render danh sách, rẽ nhánh theo điều kiện và xử lý form bằng controlled component.', en: 'Render lists, branch on conditions and handle forms with controlled components.' },
+  'useeffect': { vi: 'Đồng bộ component với thế giới bên ngoài: API, sự kiện, timer và cách dọn dẹp.', en: 'Sync components with the outside world: APIs, events, timers and cleanup.' },
+  'perf-hooks': { vi: 'Giữ giá trị giữa các lần render và tránh tính toán hay render thừa.', en: 'Keep values across renders and avoid needless work and re-renders.' },
+  'custom-hooks-context': { vi: 'Tái sử dụng logic bằng custom hook và chia sẻ dữ liệu xuống cả cây component.', en: 'Reuse logic with custom hooks and share data down the whole tree.' },
+  'routing-data': { vi: 'Điều hướng nhiều trang và quản lý dữ liệu từ server bằng TanStack Query.', en: 'Multi-page routing and server data with TanStack Query.' },
+  'state-management': { vi: 'Khi nào nên đưa state ra toàn cục, và chọn Context, Zustand hay Redux Toolkit.', en: 'When to go global, and how to pick Context, Zustand or Redux Toolkit.' },
+  'rendering-perf': { vi: 'Hiểu React render như thế nào và tối ưu theo nguyên tắc đo trước, sửa sau.', en: 'Understand how React renders and optimize by measuring first.' },
+  'advanced-patterns': { vi: 'Compound components, Portal, Error Boundary và các pattern tái sử dụng.', en: 'Compound components, Portals, Error Boundaries and reuse patterns.' },
+  'react19-concurrent': { vi: 'Concurrent rendering, Suspense và các tính năng mới của React 19.', en: 'Concurrent rendering, Suspense and the new React 19 features.' },
+  'testing-ts': { vi: 'Gõ kiểu với TypeScript và kiểm thử theo hành vi người dùng nhìn thấy.', en: 'Type with TypeScript and test the behavior users can see.' },
+  'taskflow-ship': { vi: 'Cổng chất lượng, build production và deploy TaskFlow.', en: 'Quality gates, a production build and deploying TaskFlow.' },
+  'interview-questions': { vi: 'Câu hỏi thường gặp của mọi bài, gom lại để ôn nhanh.', en: 'Common questions from every lesson, gathered for quick review.' }
+};
+
+const ORDER = GROUPS.flatMap(g => g.ids);
+const BY_ID = Object.fromEntries(topics.map(t => [t.id, t]));
+const LESSON_NO = {};
+let TOTAL = 0;
+GROUPS.filter(g => g.track).forEach(g => g.ids.forEach(id => { LESSON_NO[id] = ++TOTAL; }));
+const groupOf = id => GROUPS.find(g => g.ids.includes(id));
+
+/* ---------- storage (best effort) ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('react-course:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem('react-course:' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- live demos (plain JS simulations) ---------- */
+let cleanups = [];
+const DEMOS = {
+  counter(b, L){
+    const t = pick(L); let n = 0;
+    b.innerHTML = '<div style="font-size:15px">count = <span class="val" data-n>0</span></div>' +
+      '<div class="row"><button class="btn" data-a="bad">' + t('+3 sai: count + 1 (×3)', '+3 wrong: count + 1 (x3)') + '</button>' +
+      '<button class="btn primary" data-a="good">' + t('+3 đúng: c =&gt; c + 1 (×3)', '+3 right: c =&gt; c + 1 (x3)') + '</button>' +
+      '<button class="btn" data-a="reset">Reset</button></div><p class="hint" data-m></p>';
+    const out = b.querySelector('[data-n]'), msg = b.querySelector('[data-m]');
+    b.onclick = e => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'bad') { const snap = n; n = snap + 1; n = snap + 1; n = snap + 1;
+        msg.textContent = t('Cả 3 lần cùng đọc snapshot count = ' + snap + ' nên chỉ tăng 1.', 'All 3 calls read the same snapshot count = ' + snap + ', so it only grows by 1.'); }
+      else if (a === 'good') { n += 1; n += 1; n += 1;
+        msg.textContent = t('Mỗi lần nhận giá trị mới nhất nên tăng đủ 3.', 'Each call receives the latest value, so it grows by 3.'); }
+      else { n = 0; msg.textContent = ''; }
+      out.textContent = n;
+    };
+  },
+  signup(b, L){
+    const t = pick(L); const f = { email: '', agree: false };
+    b.innerHTML = '<label>email<input type="email" data-k="email" autocomplete="off"></label>' +
+      '<label class="checkrow"><input type="checkbox" data-k="agree"> OK</label>' +
+      '<button class="btn primary" data-s disabled>Sign up</button>' +
+      '<p class="hint" data-m></p><div class="val" style="font-size:12px;margin-top:6px;word-break:break-all" data-j></div>';
+    const btn = b.querySelector('[data-s]'), msg = b.querySelector('[data-m]'), j = b.querySelector('[data-j]');
+    const upd = () => { btn.disabled = !f.agree; j.textContent = JSON.stringify(f); };
+    upd();
+    b.oninput = e => { const k = e.target.dataset.k; if (!k) return; f[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; msg.textContent = ''; upd(); };
+    b.onclick = e => { if (e.target === btn) msg.textContent = t('Đã gửi: ', 'Submitted: ') + (f.email || '(empty)'); };
+  },
+  effect(b, L){
+    const t = pick(L); let on = false, id = null, ticks = 0;
+    b.innerHTML = '<div class="row"><button class="btn primary" data-t>Mount</button></div>' +
+      '<div style="font-size:14px;line-height:1.9">width: <span class="val" data-w>–</span><br>ticks: <span class="val" data-k>0</span><br>listeners + timers: <span class="val" data-l>0</span></div>' +
+      '<p class="hint" data-m></p>';
+    const btn = b.querySelector('[data-t]'), W = b.querySelector('[data-w]'), K = b.querySelector('[data-k]'), Lc = b.querySelector('[data-l]'), m = b.querySelector('[data-m]');
+    const onResize = () => { W.textContent = window.innerWidth; };
+    function mount(){ on = true; window.addEventListener('resize', onResize); W.textContent = window.innerWidth; ticks = 0; K.textContent = 0;
+      id = setInterval(() => { ticks++; K.textContent = ticks; }, 1000); btn.textContent = 'Unmount'; Lc.textContent = 2;
+      m.textContent = t('Effect chạy: đăng ký listener và timer.', 'Effect ran: registered a listener and a timer.'); }
+    function unmount(){ on = false; window.removeEventListener('resize', onResize); clearInterval(id); btn.textContent = 'Mount'; Lc.textContent = 0;
+      m.textContent = t('Cleanup chạy: đã gỡ listener và dừng timer.', 'Cleanup ran: listener removed and timer stopped.'); }
+    btn.onclick = () => (on ? unmount() : mount());
+    cleanups.push(() => { window.removeEventListener('resize', onResize); clearInterval(id); });
+  },
+  memo(b, L){
+    const t = pick(L); let parent = 1, a = 1, m = 1;
+    b.innerHTML = '<div class="row"><button class="btn" data-a="parent">' + t('State của cha +1', 'Parent state +1') + '</button>' +
+      '<button class="btn primary" data-a="prop">' + t('Đổi prop của con', 'Change child prop') + '</button></div>' +
+      '<div style="font-size:14px;line-height:1.9">Parent renders: <span class="val" data-p>1</span><br>Row (no memo): <span class="val" data-a>1</span><br>Row (React.memo): <span class="val" data-m>1</span></div>' +
+      '<p class="hint">' + t('Mô phỏng đếm số lần render. Với memo, con bỏ qua render khi props không đổi.', 'A simulation counting renders. With memo, the child skips rendering when props are unchanged.') + '</p>';
+    const P = b.querySelector('[data-p]'), A = b.querySelector('span[data-a]'), M = b.querySelector('span[data-m]');
+    b.onclick = e => { const k = e.target.dataset.a; if (k !== 'parent' && k !== 'prop') return;
+      parent++; a++; if (k === 'prop') m++;
+      P.textContent = parent; A.textContent = a; M.textContent = m; };
+  },
+  debounce(b, L){
+    const t = pick(L); let keys = 0, calls = 0, tm;
+    b.innerHTML = '<label>' + t('tìm kiếm', 'search') + '<input type="text" data-i autocomplete="off"></label>' +
+      '<div style="margin-top:12px;font-size:14px;line-height:1.9">raw: <span class="val" data-r></span><br>debounced (400ms): <span class="val" data-d></span><br>keystrokes: <span class="val" data-k>0</span> · API calls: <span class="val" data-c>0</span></div>';
+    const R = b.querySelector('[data-r]'), D = b.querySelector('[data-d]'), K = b.querySelector('[data-k]'), C = b.querySelector('[data-c]');
+    b.querySelector('[data-i]').oninput = e => {
+      const v = e.target.value; keys++; K.textContent = keys; R.textContent = v;
+      clearTimeout(tm); tm = setTimeout(() => { D.textContent = v; calls++; C.textContent = calls; }, 400);
+    };
+    cleanups.push(() => clearTimeout(tm));
+  }
+};
+const DEMO_TITLE = { vi: 'Chạy thử', en: 'Try it' };
+const DEMO_SUB = { vi: 'mô phỏng', en: 'simulation' };
+
+/* ---------- app ---------- */
+let currentLang = store.get('lang', 'en');
+let currentTopicId = ORDER[0];
+let done = new Set(store.get('done', []));
+
+const side = document.getElementById('sideNav');
+const main = document.getElementById('mainContent');
+const btnVI = document.getElementById('btnVI');
+const btnEN = document.getElementById('btnEN');
+
+function renderProgress(){
+  const n = [...done].filter(id => LESSON_NO[id]).length;
+  document.getElementById('pbar').style.width = (TOTAL ? n / TOTAL * 100 : 0) + '%';
+  document.getElementById('ptext').textContent = n + '/' + TOTAL + (currentLang === 'vi' ? ' bài' : ' lessons');
+}
+
+function renderNav(){
+  const L = currentLang;
+  side.innerHTML = GROUPS.map(g => {
+    const cnt = g.ids.filter(id => done.has(id)).length;
+    return '<section class="grp" style="--gc:' + g.color + '"><div class="grp-h"><span class="grp-t">' + g.title[L] + '</span>' +
+      (g.track ? '<span class="grp-n">' + cnt + '/' + g.ids.length + '</span>' : '') + '</div>' +
+      '<div class="grp-d">' + g.desc[L] + '</div><ul class="lessons">' +
+      g.ids.map(id => {
+        const isDone = done.has(id), isActive = id === currentTopicId, n = LESSON_NO[id];
+        return '<li><button type="button" class="lesson' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + '" data-id="' + id + '"' + (isActive ? ' aria-current="page"' : '') + '>' +
+          '<span class="node">' + (isDone ? '✓' : '') + '</span><span>' + (n ? n + '. ' : '') + BY_ID[id].label[L] + '</span></button></li>';
+      }).join('') + '</ul></section>';
+  }).join('');
+}
+
+function renderTopic(){
+  cleanups.forEach(f => { try { f(); } catch (e) {} }); cleanups = [];
+  const L = currentLang, T = pick(L);
+  window.__L = L;
+  const topic = BY_ID[currentTopicId], g = groupOf(topic.id), n = LESSON_NO[topic.id];
+  const head = '<div class="lesson-head" style="--gc:' + g.color + '"><span class="pill"><i></i>' + g.title[L] + '</span>' +
+    (n ? '<span class="lesson-no">' + T('Bài ' + n + ' trên ' + TOTAL, 'Lesson ' + n + ' of ' + TOTAL) + '</span>' : '') + '</div>';
+  const body = topic.render(L).replace('</h2>', '</h2><p class="lead">' + LEAD[topic.id][L] + '</p>');
+  const i = ORDER.indexOf(topic.id), prev = ORDER[i - 1], next = ORDER[i + 1];
+  const foot = '<div class="foot">' +
+    '<button type="button" class="fbtn" data-go="' + (prev || '') + '"' + (prev ? '' : ' disabled') + '>← ' + (prev ? BY_ID[prev].label[L] : T('Bài trước', 'Previous')) + '</button>' +
+    (n ? '<button type="button" class="fbtn' + (done.has(topic.id) ? ' done' : '') + '" data-done>' + (done.has(topic.id) ? '✓ ' + T('Đã học', 'Completed') : T('Đánh dấu đã học', 'Mark as done')) + '</button>' : '') +
+    '<button type="button" class="fbtn primary" data-go="' + (next || '') + '"' + (next ? '' : ' disabled') + '>' + (next ? BY_ID[next].label[L] : T('Bài tiếp theo', 'Next')) + ' →</button></div>';
+  main.innerHTML = head + body + foot;
+  main.querySelectorAll('[data-demo]').forEach(el => {
+    const key = el.dataset.demo;
+    el.querySelector('[data-dt]').textContent = DEMO_TITLE[L];
+    el.querySelector('[data-ds]').textContent = DEMO_SUB[L];
+    if (DEMOS[key]) DEMOS[key](el.querySelector('.demo-b'), L);
+  });
+  main.style.animation = 'none'; void main.offsetWidth; main.style.animation = 'fadeIn 0.25s ease';
+}
+
+function showTopic(id, opts){
+  if (!BY_ID[id]) return;
+  currentTopicId = id;
+  store.set('topic', id);
+  if (!(opts && opts.fromHash)) { try { if (location.hash !== '#' + id) location.hash = id; } catch (e) {} }
+  renderNav(); renderTopic(); renderProgress();
+  window.scrollTo(0, 0);
+}
+
+function setLang(lang){
+  currentLang = lang;
+  store.set('lang', lang);
+  document.documentElement.lang = lang;
+  btnVI.classList.toggle('active', lang === 'vi');
+  btnEN.classList.toggle('active', lang === 'en');
+  renderNav(); renderTopic(); renderProgress();
+}
+
+btnVI.addEventListener('click', () => setLang('vi'));
+btnEN.addEventListener('click', () => setLang('en'));
+
+side.addEventListener('click', e => {
+  const b = e.target.closest('.lesson'); if (b) showTopic(b.dataset.id);
+});
+
+main.addEventListener('click', e => {
+  const q = e.target.closest('.qa-q');
+  if (q) { q.closest('.qa').classList.toggle('open'); return; }
+  const go = e.target.closest('[data-go]');
+  if (go && go.dataset.go) { showTopic(go.dataset.go); return; }
+  if (e.target.closest('[data-done]')) {
+    if (done.has(currentTopicId)) done.delete(currentTopicId); else done.add(currentTopicId);
+    store.set('done', [...done]);
+    renderNav(); renderProgress();
+    const T = pick(currentLang), btn = e.target.closest('[data-done]'), isDone = done.has(currentTopicId);
+    btn.classList.toggle('done', isDone);
+    btn.textContent = isDone ? '✓ ' + T('Đã học', 'Completed') : T('Đánh dấu đã học', 'Mark as done');
+    return;
+  }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) {
+    const text = cp.closest('.codeblock').querySelector('pre').innerText;
+    const ok = () => { const old = cp.textContent; cp.textContent = currentLang === 'vi' ? 'Đã chép' : 'Copied'; setTimeout(() => { cp.textContent = old; }, 1400); };
+    const fallback = () => { try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const r = document.execCommand('copy'); ta.remove(); if (r) ok(); } catch (e2) {} };
+    try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (err) { fallback(); }
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  if (BY_ID[id] && id !== currentTopicId) showTopic(id, { fromHash: true });
+});
+
+(function init(){
+  const fromHash = location.hash.slice(1);
+  const saved = store.get('topic', null);
+  currentTopicId = BY_ID[fromHash] ? fromHash : (BY_ID[saved] ? saved : ORDER[0]);
+  document.documentElement.lang = currentLang;
+  btnVI.classList.toggle('active', currentLang === 'vi');
+  btnEN.classList.toggle('active', currentLang === 'en');
+  renderNav(); renderTopic(); renderProgress();
+})();
+</script>
+
+</body>
+</html>
